@@ -60,7 +60,7 @@
 <p>Les codes sont aussi donnés dans cette page : vous pouvez les copier avec le bouton « Copier » et les coller dans un nouveau fichier de l’éditeur.</p>
 
 <h3>Les gestes à connaître</h3>
-<div class="tw"><table class="tbl">
+<div class="tw"><table class="tbl keys">
   <tr><th>Où</th><th>Touche</th><th>Effet</th></tr>
   <tr><td>Éditeur</td><td><code>F9</code></td><td>Assembler le programme. Une fenêtre indique 0 erreur et 0 avertissement, avec le bouton <b>Execute</b> pour ouvrir le simulateur.</td></tr>
   <tr><td>Simulateur</td><td><code>F8</code> (ou <code>F7</code>)</td><td>Exécuter <b>une seule</b> instruction : c’est le pas à pas.</td></tr>
@@ -72,7 +72,7 @@
 
 <h2 id="p1">Partie 1 · Votre premier programme <span class="dur">20 min</span></h2>
 <div class="step-tp"><b>1.1</b> Ouvrez <code>TP1_00.X68</code> dans l’éditeur (ou créez-le et recopiez le code ci-dessous). Les instructions ne doivent <b>pas</b> être en première colonne : seule l’étiquette <code>START</code> l’est.</div>
-<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+<pre class="code" data-lang="68000">        ORG     $1000
 START:                          ; première instruction du programme
         MOVE    #3,D0
         MOVE    #5,D1
@@ -122,7 +122,7 @@ START:                          ; première instruction du programme
 
 <h2 id="p3">Partie 3 · Somme de 45 et 85 <span class="dur">10 min</span></h2>
 <div class="step-tp"><b>3.1 · À vous</b> Créez un nouveau fichier <b>TP1_II1.X68</b> et écrivez, <b>sans modèle</b>, un programme qui calcule la somme de <b>45</b> et de <b>85</b>. Vous pouvez partir de ce squelette :</div>
-<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+<pre class="code" data-lang="68000">        ORG     $1000
 START:
         ; à compléter : charger 45 et 85, les additionner
         TRAP    #0
@@ -139,7 +139,7 @@ START:
 
 <h2 id="p4">Partie 4 · Addition en mémoire <span class="dur">25 min</span></h2>
 <div class="step-tp"><b>4.1</b> Ouvrez <code>TP1_II2.X68</code> (ou recopiez le code). Le programme lit deux octets en mémoire, les additionne et écrit le résultat en mémoire.</div>
-<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+<pre class="code" data-lang="68000">        ORG     $1000
 START:
         MOVE.B  $FF9000,D0
         MOVE.B  $FFA000,D1

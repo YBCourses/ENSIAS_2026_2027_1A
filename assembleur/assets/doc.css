@@ -34,7 +34,7 @@ article p { margin: 0 0 16px; }
 article ul, article ol { margin: 0 0 18px; padding-left: 26px; }
 article li { margin: 5px 0; }
 .mono, code { font-family: var(--mono); }
-code { background: var(--panel); border-radius: 6px; padding: 1px 7px; font-size: .9em; color: var(--head); }
+code { background: var(--panel); border-radius: 6px; padding: 1px 5px; font-size: .9em; color: var(--head); }
 .kw { background: var(--accent-soft); color: var(--head); border-radius: 6px; padding: 0 7px; font-weight: 700; }
 .def, .keep, .callout, .warn, .exemple { border-radius: 16px; padding: 18px 24px; margin: 20px 0; }
 .def { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(15,53,87,.07); position: relative; padding-top: 26px; margin-top: 30px; }
@@ -52,7 +52,7 @@ code { background: var(--panel); border-radius: 6px; padding: 1px 7px; font-size
 pre.code { position: relative; background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 18px 22px; overflow-x: auto; font: 500 15.5px/1.6 var(--mono); margin: 16px 0 22px; }
 pre.code .k { color: var(--code-kw); font-weight: 700; }
 pre.code .cm { color: var(--code-dim); }
-pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top: 8px; right: 70px; font: 700 11px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--code-dim); }
+pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top: 10px; right: 86px; font: 700 11px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--code-dim); }
 .cp { position: absolute; top: 8px; right: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; font: 700 12px var(--font); padding: 3px 10px; cursor: pointer; }
 .cp:hover { background: rgba(255,255,255,.2); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -125,3 +125,6 @@ pre.code, code, .mono { font-variant-ligatures: none; font-feature-settings: "li
 /* Réponses en code (assembleur) */
 textarea.ans.mono { font-family: var(--mono); font-size: 15px; line-height: 1.5; white-space: pre; }
 td .cell { font-family: var(--mono); min-width: 5.5em; }
+
+/* Tableaux du sujet : première colonne sur une ligne */
+.tbl.keys td:nth-child(-n+2), .tbl[data-table] td:first-child { white-space: nowrap; }

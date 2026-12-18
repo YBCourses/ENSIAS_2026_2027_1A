@@ -105,9 +105,9 @@
     <div class="hx"><b>C</b><span>1100</span><small>12</small></div><div class="hx"><b>D</b><span>1101</span><small>13</small></div><div class="hx"><b>E</b><span>1110</span><small>14</small></div><div class="hx"><b>F</b><span>1111</span><small>15</small></div>
   </div>
   <div class="grid3" style="flex:none">
-    <div class="ana step" data-g="2"><b class="t">Le symbole $</b>annonce un nombre hexadécimal. <span class="mono">$2D</span> et <span class="mono">2D</span> ne sont pas la même chose pour l’assembleur.</div>
-    <div class="ana step" data-g="3"><b class="t">$2D en binaire</b><span class="mono">0010 1101</span> = 2×16 + 13 = <b>45</b></div>
-    <div class="ana step" data-g="4"><b class="t">$55 en binaire</b><span class="mono">0101 0101</span> = 5×16 + 5 = <b>85</b></div>
+    <div class="ana step" data-g="2" style="font-size:30px"><b class="t">Le symbole $</b>annonce un nombre hexadécimal. <span class="mono">$2D</span> et <span class="mono">2D</span> ne sont pas la même chose pour l’assembleur.</div>
+    <div class="ana step" data-g="3" style="font-size:30px"><b class="t">$2D en binaire</b><span class="mono">0010 1101</span> = 2×16 + 13 = <b>45</b></div>
+    <div class="ana step" data-g="4" style="font-size:30px"><b class="t">$55 en binaire</b><span class="mono">0101 0101</span> = 5×16 + 5 = <b>85</b></div>
   </div>
   <aside class="notes">2 min. Rappel rapide. Faire lire $7FFE à voix haute : 0111 1111 1111 1110. Montrer que 45 et 85 (la somme du II.1) s’écrivent $2D et $55 : on peut écrire #45 ou #$2D, c’est la même valeur.</aside>
 </section>
@@ -115,7 +115,7 @@
 <section class="slide" data-ch="1" data-chname="Rappels">
   <h2 class="title">Entiers signés : le complément à deux</h2>
   <p class="sub">Le même motif de bits se lit de deux façons. Le bit de gauche est le bit de signe.</p>
-  <div class="split even">
+  <div class="split even" style="align-items:start;flex:none">
     <table class="tbl step" data-g="1">
       <tr><th>Octet</th><th class="num">Non signé</th><th class="num">Signé</th></tr>
       <tr><td class="mono">$00</td><td class="num">0</td><td class="num">0</td></tr>
@@ -131,9 +131,9 @@
       <tr><td class="mono">.L</td><td class="num">0 à 4,29 milliards</td><td class="num">±2,1 milliards</td></tr>
     </table>
   </div>
-  <div class="grid2" style="flex:none">
-    <div class="ana step" data-g="3"><b class="t">Obtenir −5 sur 8 bits</b><span class="mono">0000 0101</span> → on inverse : <span class="mono">1111 1010</span> → on ajoute 1 : <span class="mono">1111 1011</span> = <b>$FB</b></div>
-    <div class="callout warn step" data-g="4">Sur 8 bits signés, <b>130 n’existe pas</b> : <span class="mono">$82</span> se lit −126. C’est ce que le drapeau <b>V</b> signale.</div>
+  <div class="grid2" style="flex:none;gap:20px">
+    <div class="ana step" data-g="3" style="font-size:30px;padding:18px 28px"><b class="t">Obtenir −5 sur 8 bits</b><span class="mono">0000 0101</span> → on inverse : <span class="mono">1111 1010</span> → on ajoute 1 : <span class="mono">1111 1011</span> = <b>$FB</b></div>
+    <div class="callout warn step" data-g="4" style="font-size:30px;padding:18px 28px">Sur 8 bits signés, <b>130 n’existe pas</b> : <span class="mono">$82</span> se lit −126. C’est ce que le drapeau <b>V</b> signale.</div>
   </div>
   <aside class="notes">2 min. L’addition est la même pour le processeur, signée ou non. C’est le programmeur qui interprète : C signale un dépassement en non signé, V en signé. $82 = 130 (non signé) ou −126 (signé) prépare le piège de la question II.1.</aside>
 </section>
@@ -226,9 +226,9 @@
 <section class="slide" data-ch="2" data-chname="Les instructions">
   <h2 class="title">ADD : additionner</h2>
   <p class="sub"><span class="mono">ADD source,destination</span> : destination = destination + source.</p>
-  <div class="split even">
+  <div class="split even" style="align-items:start;flex:none">
     <div class="col">
-      <div class="code free step" data-g="1" style="font-size:34px"><span class="cm">retenues     1 1 1</span>
+      <div class="code free step" data-g="1" style="font-size:31px;padding:18px 28px"><span class="cm">retenues     1 1 1</span>
               0 0 1 1    <span class="cm">D3 = 3</span>
           +   0 1 0 1    <span class="cm">D1 = 5</span>
               ---------
@@ -236,7 +236,7 @@
       <div class="cap2 step" data-g="1"><span class="mono">ADD D1,D3</span> en binaire sur 4 bits. D1 n’est pas modifié.</div>
     </div>
     <div class="col">
-      <div class="code free step" data-g="2" style="font-size:34px"><span class="cm">retenue sortante  ↓</span>
+      <div class="code free step" data-g="2" style="font-size:31px;padding:18px 28px"><span class="cm">retenue sortante  ↓</span>
           1 1 1 1  1 1 1 1    <span class="cm">$FF</span>
       +   0 0 0 0  0 0 0 1    <span class="cm">$01</span>
           -----------------
@@ -244,14 +244,14 @@
       <div class="cap2 step" data-g="2"><span class="mono">ADD.B</span> : le résultat est <b>tronqué à 8 bits</b>, la retenue sortante met <b>C</b> et <b>X</b> à 1, et <b>Z</b> à 1.</div>
     </div>
   </div>
-  <div class="keep step" data-g="3">L’addition est la même en signé et en non signé. <b>C</b> signale un résultat faux en non signé, <b>V</b> un résultat faux en signé.</div>
+  <div class="keep step" data-g="3" style="font-size:30px;padding:18px 34px">L’addition est la même en signé et en non signé. <b>C</b> signale un résultat faux en non signé, <b>V</b> un résultat faux en signé.</div>
   <aside class="notes">3 min. Faire l’addition en colonnes comme à l’école, en binaire. Premier exemple : 3 + 5 sans dépassement. Second exemple : $FF + 1 sur un octet, le résultat tient dans 8 bits mais la retenue sort : C = 1 et Z = 1. Ce cas prépare la question II.2 sur le drapeau Z.</aside>
 </section>
 
 <section class="slide" data-ch="2" data-chname="Les instructions">
   <h2 class="title">AND : le ET logique, bit à bit</h2>
   <p class="sub"><span class="mono">AND source,destination</span> : un bit du résultat vaut 1 seulement si les <b>deux</b> bits valent 1.</p>
-  <div class="split even">
+  <div class="split even" style="align-items:start;flex:none">
     <div class="col">
       <table class="tbl step" data-g="1" style="width:auto">
         <tr><th>a</th><th>b</th><th>a ET b</th></tr>
@@ -262,18 +262,18 @@
       </table>
     </div>
     <div class="col">
-      <div class="code free step" data-g="2" style="font-size:34px">    0 0 1 1    <span class="cm">D0 = 3</span>
+      <div class="code free step" data-g="2" style="font-size:31px;padding:18px 28px">    0 0 1 1    <span class="cm">D0 = 3</span>
 AND 0 1 0 1    <span class="cm">D1 = 5</span>
     -------
     0 0 0 1    <span class="cm">D0 = 1</span></div>
-      <div class="code free step" data-g="3" style="font-size:34px"><span class="cm">AND.B #$0F,D0   ; garder 4 bits</span>
+      <div class="code free step" data-g="3" style="font-size:31px;padding:18px 28px"><span class="cm">AND.B #$0F,D0   ; garder 4 bits</span>
     0111 1011    <span class="cm">$7B</span>
 AND 0000 1111    <span class="cm">$0F</span>
     ---------
     0000 1011    <span class="cm">$0B</span></div>
     </div>
   </div>
-  <div class="callout step" data-g="4"><b>Usage typique :</b> un <b>masque</b> pour isoler certains bits. Drapeaux : N et Z mis à jour, V et C remis à 0.</div>
+  <div class="callout step" data-g="4" style="font-size:30px;padding:18px 30px"><b>Usage typique :</b> un <b>masque</b> pour isoler certains bits. Drapeaux : N et Z mis à jour, V et C remis à 0.</div>
   <aside class="notes">2 min. C’est l’instruction la plus simple du TP, mais c’est elle qui remet V à 0 à la fin du programme TP1_00 : d’où l’intérêt de regarder V juste après le ADD. Le masque $0F est un exemple d’usage, pas à retenir pour le TP.</aside>
 </section>
 
@@ -344,9 +344,9 @@ AND 0000 1111    <span class="cm">$0F</span>
       </ol>
       <div class="callout warn step" data-g="5">Des erreurs ? Lisez le message, corrigez le source, puis relancez <kbd>F9</kbd>.</div>
     </div>
-    <div class="row" style="flex-wrap:nowrap;align-items:flex-end;gap:24px">
-      <div class="shot step" data-g="1" style="width:610px;flex:none"><img src="img/editeur.png" alt="Éditeur EDIT68K avec le programme TP1_00"></div>
-      <div class="shot step" data-g="3" style="width:340px;flex:none"><img src="img/assemblage.png" alt="Fenêtre Assembler Status : 0 erreur, 0 avertissement"></div>
+    <div class="overlap">
+      <div class="shot step" data-g="1" style="width:880px"><img src="img/editeur.png" alt="Éditeur EDIT68K avec le programme TP1_00"></div>
+      <div class="shot step over" data-g="3" style="width:400px"><img src="img/assemblage.png" alt="Fenêtre Assembler Status : 0 erreur, 0 avertissement"></div>
     </div>
   </div>
   <aside class="notes">2 min. Montrer le fichier créé dans C:\TP1 (étudiants : créer ce dossier). Si le message d’erreur est ligne N : l’erreur est souvent colonne 1 ou un # oublié.</aside>
@@ -394,14 +394,15 @@ AND 0000 1111    <span class="cm">$0F</span>
   <aside class="notes">2 min. Les boutons de la barre d’outils font la même chose que ces touches. Si le pas à pas ne réagit pas : cliquer d’abord dans la fenêtre du simulateur.</aside>
 </section>
 
-<section class="slide" data-ch="3" data-chname="Le simulateur" style="gap:12px">
+<section class="slide" data-ch="3" data-chname="Le simulateur" style="gap:22px">
   <h2 class="title">Pas à pas : chaque instruction change un registre</h2>
-  <div class="stp"><div class="ins">départ<small>PC = $1000, tout est à zéro</small></div><div class="shot reg"><img src="img/reg_0.png" alt="Registres au départ"></div></div>
-  <div class="stp step" data-g="1"><div class="ins">MOVE #3,D0<small>D0 reçoit <span class="ch">3</span></small></div><div class="shot reg"><img src="img/reg_a.png" alt="D0 vaut 3"></div></div>
-  <div class="stp step" data-g="2"><div class="ins">MOVE #5,D1<small>D1 reçoit <span class="ch">5</span></small></div><div class="shot reg"><img src="img/reg_b.png" alt="D1 vaut 5"></div></div>
-  <div class="stp step" data-g="3"><div class="ins">MOVE D0,D3<small>D3 reçoit une copie de D0 : <span class="ch">3</span></small></div><div class="shot reg"><img src="img/reg_c.png" alt="D3 vaut 3"></div></div>
-  <div class="stp step" data-g="4"><div class="ins">ADD D1,D3<small>D3 = 3 + 5 = <span class="ch">8</span></small></div><div class="shot reg"><img src="img/reg_d.png" alt="D3 vaut 8"></div></div>
-  <div class="stp step" data-g="5"><div class="ins">AND D1,D0<small>D0 = 3 ET 5 = <span class="ch">1</span></small></div><div class="shot reg"><img src="img/reg_e.png" alt="D0 vaut 1"></div></div>
+  <div class="stp"><div class="ins">départ<small>PC = $1000, tout est à zéro</small></div><div class="regs"><div class="rv"><span>D0</span><b>00000000</b></div><div class="rv"><span>D1</span><b>00000000</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv"><span>PC</span><b>00001000</b></div></div></div>
+  <div class="stp step" data-g="1"><div class="ins">MOVE #3,D0<small>D0 reçoit <span class="ch">3</span></small></div><div class="regs"><div class="rv chg"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000000</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv chg"><span>PC</span><b>00001004</b></div></div></div>
+  <div class="stp step" data-g="2"><div class="ins">MOVE #5,D1<small>D1 reçoit <span class="ch">5</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv chg"><span>D1</span><b>00000005</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv chg"><span>PC</span><b>00001008</b></div></div></div>
+  <div class="stp step" data-g="3"><div class="ins">MOVE D0,D3<small>D3 reçoit une copie de D0 : <span class="ch">3</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv chg"><span>D3</span><b>00000003</b></div><div class="rv chg"><span>PC</span><b>0000100A</b></div></div></div>
+  <div class="stp step" data-g="4"><div class="ins">ADD D1,D3<small>D3 = 3 + 5 = <span class="ch">8</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv chg"><span>D3</span><b>00000008</b></div><div class="rv chg"><span>PC</span><b>0000100C</b></div></div></div>
+  <div class="stp step" data-g="5"><div class="ins">AND D1,D0<small>D0 = 3 ET 5 = <span class="ch">1</span></small></div><div class="regs"><div class="rv chg"><span>D0</span><b>00000001</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv"><span>D3</span><b>00000008</b></div><div class="rv chg"><span>PC</span><b>0000100E</b></div></div></div>
+  <div class="cap2">Valeurs relevées dans le simulateur après chaque instruction. En couleur : ce qui vient de changer.</div>
   <aside class="notes">4 min, à dérouler au rythme de la classe. Avant chaque clic, demander la valeur attendue. Vérifier à voix haute en binaire : 011 ET 101 = 001. Noter aussi PC qui avance de 4, 4, 2, 2, 2 octets selon la taille du code machine, et la colonne Cycles.</aside>
 </section>
 
@@ -426,8 +427,8 @@ AND 0000 1111    <span class="cm">$0F</span>
   <h2 class="title">Le drapeau V en pratique : <span class="mono">$7FFE + 5</span></h2>
   <div class="split even">
     <div class="col">
-      <div class="shot reg step" data-g="1"><img src="img/reg_v.png" alt="D3 vaut 00008003 et V vaut 1 après l’addition"></div>
-      <div class="cap2 step" data-g="1">Capture juste après <span class="mono">ADD D1,D3</span>, avec <span class="mono">D0 = $7FFE</span>.</div>
+      <div class="regs big step" data-g="1"><div class="rv"><span>D0</span><b>00007FFE</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv chg"><span>D3</span><b>00008003</b></div></div>
+      <div class="cap2 step" data-g="1">Valeurs relevées juste après <span class="mono">ADD D1,D3</span>, avec <span class="mono">D0 = $7FFE</span>.<br><span class="mono">SR = 0010000000001010</span> : N = 1 et V = 1.</div>
       <div class="sr step" data-g="2" style="margin-top:6px">
         <div class="fl"><b>0</b><span>X</span></div><div class="fl"><b>1</b><span>N</span></div><div class="fl"><b>0</b><span>Z</span></div><div class="fl hot"><b>1</b><span>V</span></div><div class="fl"><b>0</b><span>C</span></div>
       </div>
@@ -456,8 +457,8 @@ START:
     <span class="k">MOVE.B</span> B,D1
     <span class="k">ADD.B</span>  D0,D1
     <span class="k">MOVE.B</span> D1,$FFB000</div>
-      <div class="shot reg step" data-g="2"><img src="img/reg_II2.png" alt="D0 vaut 12 et D1 vaut 2A après l’addition en mémoire"></div>
-      <div class="cap2 step" data-g="2"><span class="mono">$12 + $18 = $2A</span>, vu dans <span class="mono">D1</span>.</div>
+      <div class="regs big step" data-g="2"><div class="rv"><span>D0</span><b>00000012</b></div><div class="rv chg"><span>D1</span><b>0000002A</b></div></div>
+      <div class="cap2 step" data-g="2"><span class="mono">$12 + $18 = $2A</span>, relevé dans <span class="mono">D1</span> après l’exécution.</div>
     </div>
     <div class="col">
       <div class="shot step" data-g="3"><img src="img/memoire.png" alt="Fenêtre mémoire du simulateur"></div>
@@ -469,7 +470,7 @@ START:
 
 <section class="slide" data-ch="4" data-chname="À vous de jouer">
   <h2 class="title">Les pièges classiques</h2>
-  <div class="grid3">
+  <div class="grid3" style="gap:20px;margin-bottom:12px">
     <div class="panel trap step" data-g="1"><span class="tag">Piège 1</span><h3>Colonne 1</h3>Seules les étiquettes (et <code>START</code>) vont en colonne 1. Une instruction décalée d’au moins un espace.</div>
     <div class="panel trap step" data-g="2"><span class="tag">Piège 2</span><h3>Taille par défaut</h3><code>MOVE</code> sans suffixe travaille sur <b>16 bits</b>. Précisez <code>.B</code>, <code>.W</code> ou <code>.L</code>.</div>
     <div class="panel trap step" data-g="3"><span class="tag">Piège 3</span><h3># et $</h3><code>#5</code> est une valeur, <code>5</code> une adresse. <code>$7FFE</code> est hexadécimal, <code>7FFE</code> non.</div>

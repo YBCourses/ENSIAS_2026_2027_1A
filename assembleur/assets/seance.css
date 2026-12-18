@@ -100,3 +100,28 @@ table.mini tr.cur td:last-child { color: var(--accent); font-weight: 800; }
 .tbl.fl5 td.ex { font-size: 27px; line-height: 1.3; color: var(--fg); width: 780px; }
 .tbl.fl5 td.ex b { color: var(--accent); }
 .tbl.fl5 td.num, .tbl.fl5 th.num { text-align: center; width: 62px; padding-left: 4px; padding-right: 4px; }
+
+/* ===== Correctifs visuels ===== */
+.panel h3.mono { font-family: var(--mono); font-size: 40px; }
+.slide .split { min-width: 0; }
+
+/* Registres en valeurs nettes (pas à pas, drapeau V, mémoire) */
+.regs { display: flex; gap: 12px; flex-wrap: nowrap; }
+.rv { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px 8px; text-align: center; min-width: 150px; }
+.rv span { display: block; font: 800 20px var(--mono); color: var(--muted); letter-spacing: .08em; }
+.rv b { display: block; font: 700 32px/1.15 var(--mono); color: var(--head); }
+.rv.chg { background: var(--accent-soft); border-color: var(--accent); }
+.rv.chg span { color: var(--accent); }
+.regs.big .rv { min-width: 190px; }
+.regs.big .rv b { font-size: 36px; }
+.stp { grid-template-columns: 520px 1fr; gap: 24px; }
+.stp .ins small { font-size: 24px; }
+
+/* Éditeur avec la fenêtre d'état posée dessus */
+.overlap { position: relative; width: 930px; padding-bottom: 150px; }
+.overlap .over { position: absolute; right: 0; bottom: 0; }
+
+.stp .ins { font-size: 38px; }
+.stp .rv { min-width: 190px; padding: 8px 16px 10px; }
+.stp .rv b { font-size: 38px; }
+.stp .rv span { font-size: 21px; }
