@@ -8,6 +8,7 @@ Site publié avec GitHub Pages : https://ybcourses.github.io/ENSIAS_2026_2027_1A
   - `s1/seance1.html` : diaporama de la séance 1 (rappels, instructions, simulateur).
   - `s1/tp.html` : sujet du TP 1, avec tableaux et réponses enregistrés dans le navigateur et export JSON.
   - `s1/code/` : fichiers de départ (`.X68`).
+  - `outils/EASy68K.zip` : le simulateur EASy68K v5.16 (logiciel libre GPL), sans installation.
   - `assets/course.js` : registre des séances (ajouter une séance = modifier ce fichier).
 
 La page `index.html` affiche un onglet par cours ; le registre est dans `assets/courses.js`.

@@ -18,6 +18,7 @@ window.COURSE = {
       resume: "Registres et drapeaux, écrire, assembler et exécuter pas à pas un programme, premières additions, addition en mémoire.",
       diaporama: "s1/seance1.html", tp: "s1/tp.html",
       fichiers: [
+        { nom: "EASy68K.zip", type: "simulateur (Windows, sans installation)", chemin: "outils/EASy68K.zip" },
         { nom: "TP1_00.X68", type: "premier programme", chemin: "s1/code/TP1_00.X68" },
         { nom: "TP1_II2.X68", type: "addition en mémoire", chemin: "s1/code/TP1_II2.X68" }
       ],

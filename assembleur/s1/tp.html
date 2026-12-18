@@ -49,7 +49,14 @@
 
 <h2 id="installer">Installer · fichiers de départ</h2>
 <div class="def" data-t="EASy68K">
-<p>EASy68K est gratuit et fonctionne sous <b>Windows</b>. Téléchargez-le sur le site officiel <a href="https://www.easy68k.com/" target="_blank" rel="noopener">easy68k.com</a>, lancez l’installateur, puis démarrez <b>EDIT68K</b> : c’est l’éditeur, qui contient aussi l’assembleur. Le simulateur <b>SIM68K</b> s’ouvre depuis l’éditeur, après l’assemblage.</p>
+<p>EASy68K est gratuit et fonctionne sous <b>Windows</b>. Il ne demande <b>aucune installation</b> : vous téléchargez une archive ZIP, vous l’extrayez, et vous lancez le programme.</p>
+<div class="btns"><a class="btn" href="../outils/EASy68K.zip" download>Télécharger EASy68K (ZIP, 2,4 Mo)</a></div>
+<ol>
+  <li>Une fois le fichier <code>EASy68K.zip</code> téléchargé, faites un clic droit dessus puis <b>Extraire tout…</b> (par exemple dans <code>C:\EASy68K</code>).</li>
+  <li>Ouvrez le dossier extrait et double-cliquez sur <b>EDIT68K.exe</b> : c’est l’éditeur, qui contient aussi l’assembleur.</li>
+  <li>Le simulateur <b>SIM68K</b> s’ouvre depuis l’éditeur, après l’assemblage (bouton <b>Execute</b>).</li>
+</ol>
+<p class="small" style="font-size:14px;color:var(--muted)">Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> : le programme n’est simplement pas signé. Source officielle : <a href="https://www.easy68k.com/" target="_blank" rel="noopener">easy68k.com</a> (logiciel libre, licence GPL).</p>
 </div>
 <p><b>Créez un dossier de travail</b> <code>TP1</code> (par exemple <code>C:\TP1</code>) et enregistrez-y tous vos fichiers. Téléchargez ensuite les fichiers de départ :</p>
 <div class="btns">
@@ -188,6 +195,7 @@ START:
 <div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
 
 <h2 id="aide">Aide</h2>
+<details><summary>Windows bloque ou ne lance pas EASy68K</summary><div>Vérifiez que vous avez bien <b>extrait</b> le ZIP (ne lancez pas le programme depuis l’archive ouverte). Si Windows affiche un avertissement, choisissez <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>. Si le problème persiste, déplacez le dossier dans <code>C:\EASy68K</code> et relancez <code>EDIT68K.exe</code>.</div></details>
 <details><summary>L’assembleur signale une erreur dès la première ligne d’instruction</summary><div>Une instruction est probablement écrite en <b>première colonne</b> : l’assembleur la prend pour une étiquette. Décalez-la d’au moins un espace. Seules les étiquettes (comme <code>START:</code>) vont en première colonne.</div></details>
 <details><summary>Le pas à pas ne réagit pas</summary><div>Cliquez d’abord dans la fenêtre du simulateur, puis utilisez <code>F8</code> ou le bouton de la barre d’outils. Attention : <code>F10</code> n’est pas un pas à pas, il exécute tout le programme.</div></details>
 <details><summary>« TRAP exception occurred… Execution halted »</summary><div>Ce message est <b>normal</b> : <code>TRAP #0</code> arrête le programme dans le simulateur. Faites <code>Ctrl+F2</code> pour recommencer.</div></details>
