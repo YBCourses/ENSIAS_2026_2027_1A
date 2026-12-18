@@ -394,15 +394,29 @@ AND 0000 1111    <span class="cm">$0F</span>
   <aside class="notes">2 min. Les boutons de la barre d’outils font la même chose que ces touches. Si le pas à pas ne réagit pas : cliquer d’abord dans la fenêtre du simulateur.</aside>
 </section>
 
-<section class="slide" data-ch="3" data-chname="Le simulateur" style="gap:22px">
+<section class="slide" data-ch="3" data-chname="Le simulateur" style="gap:18px">
   <h2 class="title">Pas à pas : chaque instruction change un registre</h2>
-  <div class="stp"><div class="ins">départ<small>PC = $1000, tout est à zéro</small></div><div class="regs"><div class="rv"><span>D0</span><b>00000000</b></div><div class="rv"><span>D1</span><b>00000000</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv"><span>PC</span><b>00001000</b></div></div></div>
-  <div class="stp step" data-g="1"><div class="ins">MOVE #3,D0<small>D0 reçoit <span class="ch">3</span></small></div><div class="regs"><div class="rv chg"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000000</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv chg"><span>PC</span><b>00001004</b></div></div></div>
-  <div class="stp step" data-g="2"><div class="ins">MOVE #5,D1<small>D1 reçoit <span class="ch">5</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv chg"><span>D1</span><b>00000005</b></div><div class="rv"><span>D3</span><b>00000000</b></div><div class="rv chg"><span>PC</span><b>00001008</b></div></div></div>
-  <div class="stp step" data-g="3"><div class="ins">MOVE D0,D3<small>D3 reçoit une copie de D0 : <span class="ch">3</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv chg"><span>D3</span><b>00000003</b></div><div class="rv chg"><span>PC</span><b>0000100A</b></div></div></div>
-  <div class="stp step" data-g="4"><div class="ins">ADD D1,D3<small>D3 = 3 + 5 = <span class="ch">8</span></small></div><div class="regs"><div class="rv"><span>D0</span><b>00000003</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv chg"><span>D3</span><b>00000008</b></div><div class="rv chg"><span>PC</span><b>0000100C</b></div></div></div>
-  <div class="stp step" data-g="5"><div class="ins">AND D1,D0<small>D0 = 3 ET 5 = <span class="ch">1</span></small></div><div class="regs"><div class="rv chg"><span>D0</span><b>00000001</b></div><div class="rv"><span>D1</span><b>00000005</b></div><div class="rv"><span>D3</span><b>00000008</b></div><div class="rv chg"><span>PC</span><b>0000100E</b></div></div></div>
-  <div class="cap2">Valeurs relevées dans le simulateur après chaque instruction. En couleur : ce qui vient de changer.</div>
+  <div class="split" style="grid-template-columns:480px 1fr;gap:40px;align-items:start;flex:none">
+    <ol class="stl">
+        <li><b>départ</b><small>PC = $1000, tout est à zéro</small></li>
+        <li class="step" data-g="1"><b>MOVE #3,D0</b><small>D0 reçoit <span class="ch">3</span></small></li>
+        <li class="step" data-g="2"><b>MOVE #5,D1</b><small>D1 reçoit <span class="ch">5</span></small></li>
+        <li class="step" data-g="3"><b>MOVE D0,D3</b><small>D3 reçoit une copie de D0 : <span class="ch">3</span></small></li>
+        <li class="step" data-g="4"><b>ADD D1,D3</b><small>D3 = 3 + 5 = <span class="ch">8</span></small></li>
+        <li class="step" data-g="5"><b>AND D1,D0</b><small>D0 = 3 ET 5 = <span class="ch">1</span></small></li>
+    </ol>
+    <div class="col" style="gap:12px">
+      <div class="shotstack">
+      <div class="frame"><img src="img/pas_0.png" alt="Simulateur après l’instruction 0"></div>
+      <div class="frame step" data-g="1"><img src="img/pas_1.png" alt="Simulateur après l’instruction 1"><i class="hb" style="left:48px;top:15px;width:98px;height:27px"></i><i class="hb" style="left:718px;top:108px;width:99px;height:27px"></i></div>
+      <div class="frame step" data-g="2"><img src="img/pas_2.png" alt="Simulateur après l’instruction 2"><i class="hb" style="left:48px;top:46px;width:98px;height:27px"></i><i class="hb" style="left:718px;top:108px;width:99px;height:27px"></i></div>
+      <div class="frame step" data-g="3"><img src="img/pas_3.png" alt="Simulateur après l’instruction 3"><i class="hb" style="left:48px;top:108px;width:98px;height:27px"></i><i class="hb" style="left:718px;top:108px;width:99px;height:27px"></i></div>
+      <div class="frame step" data-g="4"><img src="img/pas_4.png" alt="Simulateur après l’instruction 4"><i class="hb" style="left:48px;top:108px;width:98px;height:27px"></i><i class="hb" style="left:718px;top:108px;width:99px;height:27px"></i></div>
+      <div class="frame step" data-g="5"><img src="img/pas_5.png" alt="Simulateur après l’instruction 5"><i class="hb" style="left:48px;top:15px;width:98px;height:27px"></i><i class="hb" style="left:718px;top:108px;width:99px;height:27px"></i></div>
+      </div>
+      <div class="cap2">Capture du simulateur après chaque instruction. Cadres rouges : ce qui vient de changer (registre modifié et <b>PC</b>). La ligne bleue est la prochaine instruction.</div>
+    </div>
+  </div>
   <aside class="notes">4 min, à dérouler au rythme de la classe. Avant chaque clic, demander la valeur attendue. Vérifier à voix haute en binaire : 011 ET 101 = 001. Noter aussi PC qui avance de 4, 4, 2, 2, 2 octets selon la taille du code machine, et la colonne Cycles.</aside>
 </section>
 

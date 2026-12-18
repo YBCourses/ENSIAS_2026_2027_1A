@@ -125,3 +125,15 @@ table.mini tr.cur td:last-child { color: var(--accent); font-weight: 800; }
 .stp .rv { min-width: 190px; padding: 8px 16px 10px; }
 .stp .rv b { font-size: 38px; }
 .stp .rv span { font-size: 21px; }
+
+/* Pas à pas : grande capture à droite, liste des instructions à gauche */
+.stl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.stl li { border-left: 8px solid var(--accent); background: var(--surface); border-radius: 12px; padding: 10px 20px 12px; box-shadow: 0 6px 18px rgba(43,20,17,.07); }
+.stl li b { display: block; font: 700 38px/1.2 var(--mono); color: var(--head); }
+.stl li small { display: block; font-size: 27px; color: var(--muted); margin-top: 2px; }
+.stl li .ch { color: var(--accent); font-weight: 800; }
+.shotstack { position: relative; width: 1100px; height: 576px; flex: none; }
+.shotstack .frame { position: absolute; inset: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 14px 36px rgba(43,20,17,.12); }
+.shotstack .frame.step { transform: none; }
+.shotstack .frame img { display: block; width: 100%; height: auto; }
+.shotstack .hb { position: absolute; border: 4px solid #E5402B; border-radius: 6px; background: rgba(229,64,43,.10); }
