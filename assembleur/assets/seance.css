@@ -1,0 +1,102 @@
+/* Compléments propres au TP assembleur : captures, schéma des tailles, repères numérotés. */
+.shot { border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(43,20,17,.06), 0 14px 36px rgba(43,20,17,.12); overflow: hidden; background: #fff; display: block; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot.reg { border-radius: 10px; box-shadow: none; }
+.cap2 { font-size: 26px; color: var(--muted); margin-top: 10px; line-height: 1.35; }
+.cap2 b { color: var(--accent); }
+
+/* Repères numérotés sur une capture */
+.pinwrap { position: relative; width: 780px; flex: none; }
+.pinwrap img { display: block; width: 780px; height: auto; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 36px rgba(43,20,17,.12); }
+.pb { position: absolute; border: 4px solid var(--accent); border-radius: 8px; background: rgba(229,81,60,.07); }
+.pb::after { content: attr(data-n); position: absolute; left: -16px; top: -18px; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font: 800 24px/38px var(--font); text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+ol.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 31px; line-height: 1.25; counter-reset: l; }
+ol.legend li { counter-increment: l; display: flex; gap: 18px; align-items: flex-start; }
+ol.legend li::before { content: counter(l); flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 24px; margin-top: 2px; }
+ol.legend li small { display: block; font-size: 25px; color: var(--muted); }
+
+/* Raccourcis clavier */
+kbd { background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; padding: 2px 14px; font: 700 .85em var(--mono); color: var(--head); white-space: nowrap; }
+
+/* Tailles .B .W .L */
+.sz { display: grid; grid-template-columns: 110px repeat(4, 1fr) 280px; gap: 8px; align-items: center; margin: 10px 0; }
+.sz .lab { font: 800 52px var(--mono); color: var(--accent); }
+.sz i { height: 70px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line); display: grid; place-items: center; font: 600 22px var(--mono); color: var(--muted); font-style: normal; }
+.sz i.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sz .ex { font-size: 30px; line-height: 1.2; }
+.sz .ex small { display: block; font-size: 24px; color: var(--muted); }
+.szh { display: grid; grid-template-columns: 110px repeat(4, 1fr) 280px; gap: 8px; font: 600 22px var(--mono); color: var(--muted); text-align: center; }
+
+/* Ligne d'assembleur annotée */
+.line { background: var(--code-bg); color: var(--code-fg); border-radius: 18px; padding: 26px 40px; font: 600 44px/1.3 var(--mono); white-space: pre; display: block; }
+.line .lb { color: #FFD479; } .line .mn { color: var(--code-kw); } .line .op { color: #fff; } .line .cm { color: var(--code-dim); }
+.parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.parts .p { background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 14px; padding: 14px 20px; font-size: 27px; line-height: 1.25; }
+.parts .p b { display: block; font-size: 29px; color: var(--head); }
+
+/* Registres */
+.rg { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.rg i { font: 700 26px var(--mono); font-style: normal; background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 2px 12px; color: var(--head); }
+.rg i.hi { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Drapeaux du registre d'état */
+.sr { display: flex; gap: 10px; align-items: stretch; }
+.sr .fl { flex: 1; text-align: center; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px 6px; }
+.sr .fl b { display: block; font: 800 50px var(--mono); color: var(--accent); }
+.sr .fl span { font-size: 23px; color: var(--muted); line-height: 1.2; display: block; }
+.sr .fl.hot { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Pas à pas : une ligne par instruction */
+.stp { display: grid; grid-template-columns: 560px 1fr; gap: 28px; align-items: center; }
+.stp .ins { font: 700 34px var(--mono); color: var(--head); }
+.stp .ins small { display: block; font: 600 25px var(--font); color: var(--muted); margin-top: 2px; }
+.stp .ins .ch { color: var(--accent); }
+.stp .shot { max-width: 560px; }
+
+/* Cartes de pièges */
+.trap { font-size: 30px; line-height: 1.3; }
+.trap h3 { font-size: 34px !important; }
+.trap code, .small code, .txt code, .cap code { font: 600 .92em var(--mono); background: var(--accent-soft); color: var(--head); padding: 0 8px; border-radius: 6px; }
+
+/* Parcours des exercices */
+.tl2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.tl2 .panel { font-size: 28px; padding: 24px 30px; }
+.tl2 .panel h3 { font-size: 36px; }
+.tl2 .tag { font-size: 20px; }
+.chk { display: flex; flex-direction: column; gap: 12px; }
+.chk div { display: flex; gap: 16px; align-items: flex-start; font-size: 30px; line-height: 1.3; }
+.chk div::before { content: ""; flex: none; width: 28px; height: 28px; margin-top: 6px; border: 3px solid var(--accent); border-radius: 7px; }
+
+/* ===== Rappels : processeur + mémoire ===== */
+.arch { display: flex; flex-direction: column; align-items: stretch; }
+.arch h4 { margin: 0 0 8px; font: 700 34px var(--serif); color: var(--head); }
+.arch .cpu, .arch .ram { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 22px 30px; box-shadow: 0 10px 28px rgba(43,20,17,.08); }
+.arch .cpu { border-top: 8px solid var(--accent); }
+.arch .ram { border-top: 8px solid var(--c-ram); }
+.arch .bus { display: flex; justify-content: space-around; font: 700 26px var(--mono); color: var(--accent); padding: 8px 0; }
+table.mini { border-collapse: collapse; font: 600 28px var(--mono); width: 100%; }
+table.mini td { padding: 5px 14px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.mini td:first-child { color: var(--muted); }
+table.mini tr.cur td { background: var(--accent-soft); color: var(--head); }
+table.mini tr.cur td:last-child { color: var(--accent); font-weight: 800; }
+
+/* Binaire / hexadécimal */
+.hxg { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; }
+.hx { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; text-align: center; padding: 8px 4px 10px; }
+.hx b { display: block; font: 800 50px/1.1 var(--mono); color: var(--accent); }
+.hx span { display: block; font: 600 27px var(--mono); color: var(--head); }
+.hx small { display: block; font-size: 23px; color: var(--muted); }
+
+/* Mémoire en octets */
+.memrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.mc { background: var(--surface); border: 3px solid var(--blue); border-radius: 14px; text-align: center; padding: 10px 0 14px; }
+.mc span { display: block; font: 600 24px var(--mono); color: var(--muted); }
+.mc b { display: block; font: 800 64px/1.1 var(--mono); color: var(--head); }
+.mc.dim { border-style: dashed; border-color: var(--line); opacity: .6; }
+
+/* Tableau des drapeaux avec explication */
+.tbl.fl5 { font-size: 30px; }
+.tbl.fl5 th, .tbl.fl5 td { padding: 10px 16px; }
+.tbl.fl5 td.ex { font-size: 27px; line-height: 1.3; color: var(--fg); width: 780px; }
+.tbl.fl5 td.ex b { color: var(--accent); }
+.tbl.fl5 td.num, .tbl.fl5 th.num { text-align: center; width: 62px; padding-left: 4px; padding-right: 4px; }

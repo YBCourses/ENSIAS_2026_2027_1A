@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 1 · Prise en main d’EASy68K et premières additions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body data-tp="tp1" data-seance="1" data-titre="TP 1 · Prise en main d’EASy68K et premières additions">
+<header class="top"><div class="gut">
+  <div class="plate"><img src="../assets/logo-ensias.png" alt="ENSIAS"><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Microprocesseur · Séance 1</div>
+  <h1>TP 1 · Prise en main d’EASy68K et premières additions</h1>
+  <div class="meta"><span>Durée : environ 1 h 20</span><span>Outil : EASy68K (Windows)</span><span>Yassine Ben-Aboud</span></div>
+  <nav class="links"><a href="../index.html">Accueil du cours</a><a href="seance1.html">Diaporama</a><a class="cur" href="tp.html">Sujet du TP 1</a><a href="https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n" target="_blank" rel="noopener">Google Classroom</a><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></nav>
+</div></header>
+
+<div class="gut layout">
+<aside class="toc"><h4>Sommaire</h4>
+  <a href="#identite">Vos informations</a>
+  <a href="#mode">Mode d’emploi</a>
+  <a href="#installer">Installer · fichiers de départ</a>
+  <a href="#p1">Partie 1 · Premier programme</a>
+  <a href="#p2">Partie 2 · Le drapeau V</a>
+  <a href="#p3">Partie 3 · Somme de 45 et 85</a>
+  <a href="#p4">Partie 4 · Addition en mémoire</a>
+  <a href="#suite">Séance suivante</a>
+  <a href="#envoi">Rendre le TP · Classroom</a>
+  <a href="#aide">Aide</a>
+</aside>
+<article>
+
+<h2 id="identite">Vos informations</h2>
+<div class="ident">
+  <label>Nom<input id="f-nom" data-k="nom" autocomplete="family-name" placeholder="Nom de famille"></label>
+  <label>Prénom<input id="f-prenom" data-k="prenom" autocomplete="given-name" placeholder="Prénom"></label>
+  <label>Groupe ou filière<input id="f-groupe" data-k="groupe" placeholder="Par exemple : 1A, groupe 2"></label>
+</div>
+<p class="small" style="font-size:14px;color:var(--muted);margin-top:10px">Ces informations figureront dans votre fichier de compte rendu. Tout ce que vous saisissez dans cette page est enregistré automatiquement dans votre navigateur : vous pouvez fermer la page et reprendre plus tard, sur le même ordinateur.</p>
+
+<h2 id="mode">Mode d’emploi du TP</h2>
+<div class="stepline"><b class="num">1</b><div><b>Renseignez vos informations</b> ci-dessus.</div></div>
+<div class="stepline"><b class="num">2</b><div><b>Installez EASy68K</b> et téléchargez les fichiers de départ (section « Installer »).</div></div>
+<div class="stepline"><b class="num">3</b><div><b>Travaillez dans EASy68K</b> : ouvrez, assemblez et exécutez les programmes pas à pas, en suivant les parties de cette page.</div></div>
+<div class="stepline"><b class="num">4</b><div><b>Notez ce que vous observez</b> dans les tableaux de cette page et <b>répondez aux questions</b>. Avant chaque exécution, essayez de <b>prédire</b> le résultat.</div></div>
+<div class="stepline"><b class="num">5</b><div><b>Exportez</b> votre compte rendu (JSON) puis <b>déposez-le sur Google Classroom</b> avec vos fichiers <code>.X68</code> (section « Rendre le TP »).</div></div>
+
+<h2 id="installer">Installer · fichiers de départ</h2>
+<div class="def" data-t="EASy68K">
+<p>EASy68K est gratuit et fonctionne sous <b>Windows</b>. Téléchargez-le sur le site officiel <a href="https://www.easy68k.com/" target="_blank" rel="noopener">easy68k.com</a>, lancez l’installateur, puis démarrez <b>EDIT68K</b> : c’est l’éditeur, qui contient aussi l’assembleur. Le simulateur <b>SIM68K</b> s’ouvre depuis l’éditeur, après l’assemblage.</p>
+</div>
+<p><b>Créez un dossier de travail</b> <code>TP1</code> (par exemple <code>C:\TP1</code>) et enregistrez-y tous vos fichiers. Téléchargez ensuite les fichiers de départ :</p>
+<div class="btns">
+  <a class="btn sec" href="code/TP1_00.X68" download>TP1_00.X68 · premier programme</a>
+  <a class="btn sec" href="code/TP1_II2.X68" download>TP1_II2.X68 · addition en mémoire</a>
+  <a class="btn sec" href="code/TP1_II2_data.X68" download>TP1_II2_data.X68 · variante avec données</a>
+</div>
+<p>Les codes sont aussi donnés dans cette page : vous pouvez les copier avec le bouton « Copier » et les coller dans un nouveau fichier de l’éditeur.</p>
+
+<h3>Les gestes à connaître</h3>
+<div class="tw"><table class="tbl">
+  <tr><th>Où</th><th>Touche</th><th>Effet</th></tr>
+  <tr><td>Éditeur</td><td><code>F9</code></td><td>Assembler le programme. Une fenêtre indique 0 erreur et 0 avertissement, avec le bouton <b>Execute</b> pour ouvrir le simulateur.</td></tr>
+  <tr><td>Simulateur</td><td><code>F8</code> (ou <code>F7</code>)</td><td>Exécuter <b>une seule</b> instruction : c’est le pas à pas.</td></tr>
+  <tr><td>Simulateur</td><td><code>F9</code></td><td>Exécuter <b>tout</b> le programme d’un coup.</td></tr>
+  <tr><td>Simulateur</td><td><code>Ctrl</code> + <code>F2</code></td><td>Rembobiner : recommencer le programme depuis le début.</td></tr>
+  <tr><td>Simulateur</td><td><code>F10</code></td><td><b>À éviter</b> : c’est la trace automatique, qui exécute tout le programme.</td></tr>
+</table></div>
+<div class="callout">À la fin du programme, le simulateur affiche <i>« TRAP exception occurred… Execution halted »</i> : c’est <b>normal</b>, c’est l’effet de <code>TRAP #0</code>. Faites <b>Rewind</b> avant de relancer.</div>
+
+<h2 id="p1">Partie 1 · Votre premier programme <span class="dur">20 min</span></h2>
+<div class="step-tp"><b>1.1</b> Ouvrez <code>TP1_00.X68</code> dans l’éditeur (ou créez-le et recopiez le code ci-dessous). Les instructions ne doivent <b>pas</b> être en première colonne : seule l’étiquette <code>START</code> l’est.</div>
+<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+START:                          ; première instruction du programme
+        MOVE    #3,D0
+        MOVE    #5,D1
+        MOVE    D0,D3
+        ADD     D1,D3
+        AND     D1,D0
+        TRAP    #0
+        END     START</pre>
+<div class="step-tp"><b>1.2</b> <b>Assemblez</b> avec <code>F9</code>. S’il y a des erreurs, corrigez le fichier source et recommencez. Cliquez sur <b>Execute</b> pour ouvrir le simulateur.</div>
+<div class="step-tp"><b>1.3</b> Dans le simulateur, repérez les registres de données <b>D0 à D7</b>, les registres d’adresses <b>A0 à A7</b>, le compteur de programme <b>PC</b> et le registre d’état <b>SR</b> avec ses drapeaux <b>X N Z V C</b>.</div>
+<div class="step-tp"><b>1.4</b> <b>Prédisez</b>, puis exécutez le programme <b>pas à pas</b> (<code>F8</code>). Après chaque instruction, recopiez la valeur des registres (en hexadécimal) et des cinq drapeaux (par exemple <code>01010</code> pour X=0, N=1, Z=0, V=1, C=0).</div>
+<div class="tw"><table class="tbl" data-table="p1" data-title="Partie 1 · registres après chaque instruction">
+  <tr><th>Après l’instruction</th><th>D0</th><th>D1</th><th>D3</th><th>PC</th><th>X N Z V C</th></tr>
+  <tr><td><code>MOVE #3,D0</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVE #5,D1</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVE D0,D3</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>ADD D1,D3</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>AND D1,D0</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p1_q1">Dans la fenêtre du simulateur, où lit-on l’adresse de la prochaine instruction à exécuter ? Quelle valeur contient-elle avant la première instruction, et quelle directive du programme fixe cette valeur ?</li>
+  <li data-q="p1_q2">Que valent D0, D1 et D3 à la fin, en décimal ? Retrouvez D3 et D0 <b>à la main</b> (3 + 5, puis 3 ET 5 en binaire).</li>
+  <li data-q="p1_q3">De combien d’octets le PC avance-t-il après chaque instruction ? Pourquoi les valeurs ne sont-elles pas toutes identiques ?</li>
+</ol>
+
+<h2 id="p2">Partie 2 · Le drapeau V <span class="dur">25 min</span></h2>
+<div class="step-tp"><b>2.1</b> <b>Rembobinez</b> le programme (<code>Ctrl+F2</code>). Exécutez la <b>première</b> instruction seulement. Avec le clavier, placez la valeur <code>$7FFE</code> dans <b>D0</b> : double-cliquez sur le champ D0, tapez la valeur, puis <code>Entrée</code>.</div>
+<div class="callout warn"><b>Vérifiez</b> que D0 affiche bien <code>00007FFE</code> avant de continuer. Si la valeur est fausse, recommencez la saisie.</div>
+<div class="step-tp"><b>2.2</b> Exécutez les instructions suivantes <b>une par une</b>, en surveillant les drapeaux. Notez ce que vous observez :</div>
+<div class="tw"><table class="tbl" data-table="p2" data-title="Partie 2 · avec D0 = $7FFE">
+  <tr><th>Après l’instruction</th><th>D3</th><th>N</th><th>Z</th><th>V</th><th>C</th></tr>
+  <tr><td><code>ADD D1,D3</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>AND D1,D0</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p2_q1">Quelle est l’adresse d’implantation du programme ? Pourquoi ?</li>
+  <li data-q="p2_q2">À quel moment le bit V du registre SR passe-t-il à 1 ? Pourquoi ?</li>
+  <li data-q="p2_q3">Ce bit passait-il à 1 lors de l’exécution précédente (avec D0 = 3) ? Pourquoi ?</li>
+</ol>
+<div class="step-tp"><b>2.3 · À vous</b> Sous l’éditeur, modifiez le programme pour que <b>D0 soit initialisé avec <code>$7FFE</code> dans le code</b>, et que V ne passe <b>plus</b> à 1. Pensez aux tailles possibles des opérandes : <code>.B</code>, <code>.W</code> et <code>.L</code>. Assemblez, exécutez pas à pas, et vérifiez que D0 contient <code>7FFE</code> et que V reste à 0 <b>juste après le ADD</b>. Enregistrez votre programme sous <b>TP1_I5.X68</b>.</div>
+<ol>
+  <li data-q="p2_code" data-mono data-rows="8">Collez ici les lignes d’instructions de votre programme modifié.</li>
+  <li data-q="p2_q4">Qu’avez-vous modifié, et pourquoi V ne passe-t-il plus à 1 ?</li>
+</ol>
+
+<h2 id="p3">Partie 3 · Somme de 45 et 85 <span class="dur">10 min</span></h2>
+<div class="step-tp"><b>3.1 · À vous</b> Créez un nouveau fichier <b>TP1_II1.X68</b> et écrivez, <b>sans modèle</b>, un programme qui calcule la somme de <b>45</b> et de <b>85</b>. Vous pouvez partir de ce squelette :</div>
+<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+START:
+        ; à compléter : charger 45 et 85, les additionner
+        TRAP    #0
+        END     START</pre>
+<div class="step-tp"><b>3.2</b> Assemblez, exécutez pas à pas, et vérifiez le résultat dans le registre. Notez-le :</div>
+<div class="tw"><table class="tbl" data-table="p3" data-title="Partie 3 · somme de 45 et 85">
+  <tr><th>Taille utilisée</th><th>Résultat (hexadécimal)</th><th>Résultat (décimal)</th><th>N</th><th>V</th></tr>
+  <tr><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="p3_code" data-mono data-rows="6">Collez ici les lignes d’instructions de votre programme.</li>
+  <li data-q="p3_q1">Quelle taille (<code>.B</code>, <code>.W</code> ou <code>.L</code>) avez-vous choisie ? Que se passerait-il avec <code>.B</code> ? Expliquez avec les drapeaux.</li>
+</ol>
+
+<h2 id="p4">Partie 4 · Addition en mémoire <span class="dur">25 min</span></h2>
+<div class="step-tp"><b>4.1</b> Ouvrez <code>TP1_II2.X68</code> (ou recopiez le code). Le programme lit deux octets en mémoire, les additionne et écrit le résultat en mémoire.</div>
+<pre class="code" data-lang="assembleur 68000">        ORG     $1000
+START:
+        MOVE.B  $FF9000,D0
+        MOVE.B  $FFA000,D1
+        ADD.B   D0,D1
+        MOVE.B  D1,$FFB000
+        TRAP    #0
+        END     START</pre>
+<div class="step-tp"><b>4.2</b> Assemblez, corrigez s’il y a des erreurs, puis ouvrez le simulateur. Avant d’exécuter, ouvrez la fenêtre mémoire avec <b>View › Memory</b> et placez les valeurs <code>$12</code> et <code>$18</code> aux adresses lues par le programme.</div>
+<div class="callout">Pour ne pas ressaisir les données après chaque <b>Rewind</b>, vous pouvez utiliser <code>TP1_II2_data.X68</code> : il écrit les données directement dans le programme avec la directive <code>DC.B</code>.</div>
+<div class="step-tp"><b>4.3</b> Exécutez le programme en regardant les registres, puis <b>lisez le résultat en mémoire</b> et vérifiez-le. Complétez ensuite le tableau :</div>
+<div class="tw"><table class="tbl" data-table="p4" data-title="Partie 4 · additions en mémoire">
+  <tr><th>Essai</th><th>Donnée 1 ($FF9000)</th><th>Donnée 2 ($FFA000)</th><th>Résultat ($FFB000)</th><th>Z</th><th>C</th></tr>
+  <tr><td>Essai du sujet</td><td><code>$12</code></td><td><code>$18</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>Votre essai : Z = 1</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>Bonus : C = 1</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>4.4</b> Modifiez la valeur du <b>deuxième</b> nombre pour que le bit <b>Z</b> soit positionné après l’exécution de <code>ADD.B</code>. Aidez-vous de la signification du bit Z dans votre cours.</div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p4_q1">Quel type d’adressage utilise <code>MOVE</code> dans ce programme ?</li>
+  <li data-q="p4_q2">Pour additionner <code>$12</code> et <code>$18</code>, où doit-on mettre ces valeurs ?</li>
+  <li data-q="p4_q3">Où peut-on visualiser le résultat de l’addition ?</li>
+  <li data-q="p4_q4">Quelle valeur avez-vous choisie pour le second nombre afin d’obtenir Z = 1 ? Expliquez ce qui se passe dans l’addition.</li>
+</ol>
+
+<h2 id="suite">Séance suivante</h2>
+<div class="callout">L’<b>addition de deux nombres longs</b> (programme <code>TP1_II3.X68</code>, avec <code>MOVEM</code> et <code>ADDX</code>) et le <b>TP 2</b> sont au programme de la séance suivante. Le fichier <a href="code/TP1_II3.X68" download>TP1_II3.X68</a> est déjà disponible si vous voulez le regarder.</div>
+
+<h2 id="envoi">Rendre le TP · Google Classroom</h2>
+<div class="callout">Votre travail se compose de <b>quatre fichiers</b> : l’export JSON de cette page (vos informations, tableaux et réponses) et vos trois programmes <code>.X68</code>.</div>
+<div class="stepline"><b class="num">1</b><div><b>Vérifiez</b> que chaque programme s’assemble sans erreur et s’exécute comme prévu. Cochez ensuite :
+  <label class="chk"><input type="checkbox" data-k="code_ok"> J’ai assemblé et exécuté tous les programmes de ce TP</label></div></div>
+<div class="stepline"><b class="num">2</b><div><b>Exportez</b> votre compte rendu. Le fichier <code>TP1_NOM_Prenom.json</code> contient vos informations, les tableaux, vos réponses et l’état de la case à cocher.
+  <div class="btns"><button class="btn" id="btn-export" type="button">Exporter mon compte rendu (JSON)</button><button class="btn sec" id="btn-copy" type="button">Copier le JSON</button></div>
+  <div id="export-msg" class="msg" role="status"></div></div></div>
+<div class="stepline"><b class="num">3</b><div><b>Rassemblez vos fichiers</b> dans votre dossier <code>TP1</code> :
+  <ul>
+    <li><code>TP1_NOM_Prenom.json</code> (le compte rendu exporté)</li>
+    <li><code>TP1_I5.X68</code> (partie 2, version corrigée de TP1_00)</li>
+    <li><code>TP1_II1.X68</code> (partie 3, somme de 45 et 85)</li>
+    <li><code>TP1_II2.X68</code> (partie 4, addition en mémoire, avec votre modification du second nombre)</li>
+  </ul></div></div>
+<div class="stepline"><b class="num">4</b><div><b>Déposez-les sur Google Classroom</b> : ouvrez la classe, choisissez le devoir <b>TP 1</b>, cliquez sur <b>Ajouter ou créer › Fichier</b>, joignez les quatre fichiers, puis cliquez sur <b>Remettre</b>.
+  <div class="btns"><a class="btn" href="https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n" target="_blank" rel="noopener">Ouvrir la classe Google Classroom</a></div></div></div>
+<div class="warn" style="margin-top:16px"><b>Reprendre un travail plus tard</b><br>Sur le même ordinateur, la page se souvient de tout. Sur un autre ordinateur, importez votre JSON : <label class="btn sec" style="cursor:pointer;margin-left:6px">Importer un JSON<input id="file-import" type="file" accept=".json,application/json" style="display:none"></label> <button class="btn sec" id="btn-reset" type="button" style="margin-left:6px">Tout effacer</button></div>
+<div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
+
+<h2 id="aide">Aide</h2>
+<details><summary>L’assembleur signale une erreur dès la première ligne d’instruction</summary><div>Une instruction est probablement écrite en <b>première colonne</b> : l’assembleur la prend pour une étiquette. Décalez-la d’au moins un espace. Seules les étiquettes (comme <code>START:</code>) vont en première colonne.</div></details>
+<details><summary>Le pas à pas ne réagit pas</summary><div>Cliquez d’abord dans la fenêtre du simulateur, puis utilisez <code>F8</code> ou le bouton de la barre d’outils. Attention : <code>F10</code> n’est pas un pas à pas, il exécute tout le programme.</div></details>
+<details><summary>« TRAP exception occurred… Execution halted »</summary><div>Ce message est <b>normal</b> : <code>TRAP #0</code> arrête le programme dans le simulateur. Faites <code>Ctrl+F2</code> pour recommencer.</div></details>
+<details><summary>Le programme est terminé et plus rien ne bouge</summary><div>Faites <b>Rewind</b> (<code>Ctrl+F2</code>) : les registres reviennent à zéro et le PC à <code>$1000</code>.</div></details>
+<details><summary>D0 n’affiche pas la valeur que j’ai tapée</summary><div>Double-cliquez de nouveau sur le champ D0, retapez les <b>huit</b> chiffres hexadécimaux, validez avec <code>Entrée</code> et <b>vérifiez</b> l’affichage avant de continuer.</div></details>
+<details><summary>Mon résultat est faux ou n’a pas la taille attendue</summary><div>Vérifiez la <b>taille</b> de chaque instruction : sans suffixe, <code>MOVE</code> et <code>ADD</code> travaillent sur 16 bits (<code>.W</code>). Vérifiez aussi les <code>#</code> (valeur) et les <code>$</code> (hexadécimal).</div></details>
+<details><summary>Mes données en mémoire ont disparu</summary><div>Après un nouvel assemblage ou un Rewind, vérifiez la fenêtre mémoire : si les données ne sont plus là, ressaisissez-les, ou utilisez <code>TP1_II2_data.X68</code> qui les écrit dans le programme avec <code>DC.B</code>.</div></details>
+</article>
+</div>
+<script src="../assets/doc.js"></script>
+<script src="../assets/tp.js"></script>
+</body>
+</html>

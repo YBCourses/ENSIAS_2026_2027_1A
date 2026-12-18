@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 1 · Prise en main du simulateur Easy68K</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/emb.css">
+<link rel="stylesheet" href="../assets/emb2.css">
+<link rel="stylesheet" href="../assets/seance.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/logo-ensias.png" alt="ENSIAS"><img class="logo" src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"><span class="sep"></span><span class="course">Microprocesseur · TP assembleur 68000</span></div>
+  <div id="chip"></div>
+</header>
+
+<!-- ============ 1. Ouverture ============ -->
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Microprocesseur · TP1</div>
+  <h1>Premiers pas avec le simulateur Easy68K</h1>
+  <div class="sub2">Ce qu’il faut savoir avant de programmer</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>ENSIAS · Université Mohammed V de Rabat · 2026–2027</span></div>
+  <aside class="notes">Durée totale de l’introduction : 35 à 40 min, puis les étudiants travaillent seuls en binômes. Principe : on ne détaille que ce dont le TP1 a besoin. Tout ce qui est montré à l’écran a été exécuté sur le même simulateur que celui des étudiants.</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Au programme de cette séance</h2>
+  <p class="sub">Des rappels pour comprendre ce que fait le processeur, puis le simulateur pour le vérifier.</p>
+  <div class="grid4">
+    <div class="panel step" data-g="1"><span class="tag">1 · 20 min</span><h3>Rappels</h3>Comment le processeur exécute un programme. Binaire, hexadécimal, mémoire, registres.</div>
+    <div class="panel step" data-g="2"><span class="tag">2 · 15 min</span><h3>Instructions</h3><span class="mono">MOVE</span>, <span class="mono">ADD</span>, <span class="mono">AND</span> : ce qu’elles font, et les drapeaux.</div>
+    <div class="panel step" data-g="3"><span class="tag">3 · 20 min</span><h3>Simulateur</h3>Écrire, assembler, exécuter pas à pas, <b>vérifier</b> un résultat.</div>
+    <div class="panel step" data-g="4"><span class="tag">4 · le reste</span><h3>À vous</h3>TP1 : premier programme, drapeau V, addition, addition en mémoire.</div>
+  </div>
+  <aside class="notes">2 min. Annoncer le plan. Les rappels peuvent être raccourcis si le groupe est à l’aise : les diapositives 4 et 5 (binaire, entiers signés) se survolent en une minute chacune.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Un registre : la mémoire de travail du processeur</h2>
+  <p class="sub">Le <b>processeur</b> est le circuit qui exécute les instructions. La <b>mémoire</b> garde le programme et les données.</p>
+  <table class="tbl">
+    <tr><th></th><th>Registre</th><th>Mémoire</th></tr>
+    <tr class="step" data-g="1"><td><b>Où ?</b></td><td>à l’intérieur du processeur</td><td>à l’extérieur du processeur</td></tr>
+    <tr class="step" data-g="2"><td><b>Combien ?</b></td><td>quelques-uns (ici 18), de 16 ou 32 bits</td><td>des millions d’octets</td></tr>
+    <tr class="step" data-g="3"><td><b>Vitesse</b></td><td>immédiat</td><td>plus lente</td></tr>
+    <tr class="step" data-g="4"><td><b>On y accède par</b></td><td>un nom : <span class="mono">D0</span>, <span class="mono">A3</span></td><td>une adresse : <span class="mono">$FF9000</span></td></tr>
+  </table>
+  <div class="keep step" data-g="5">Un <b>registre</b> est une petite case de 32 bits, dans le processeur, où il garde ce qu’il est en train de manipuler.</div>
+  <aside class="notes">2 min. Avant de nommer le moindre registre : analogie du plan de travail (registres) et de l’armoire (mémoire). Le processeur calcule sur ce qu’il a sous la main, et va chercher le reste en mémoire. Un bit est une case valant 0 ou 1 ; 32 bits = 4 octets.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Les registres du 68000 : ce que c’est, à quoi ils servent</h2>
+  <div class="grid2">
+    <div class="panel step" data-g="1" style="font-size:30px"><span class="tag">8 registres · 32 bits</span><h3>D0 à D7 · données</h3><b>C’est :</b> des cases où l’on garde les nombres sur lesquels on calcule.<br><b>Sert à :</b> additionner, copier, comparer. Dans le TP : <span class="mono">D0</span>, <span class="mono">D1</span>, <span class="mono">D3</span>.</div>
+    <div class="panel step" data-g="2" style="font-size:30px"><span class="tag">8 registres · 32 bits</span><h3>A0 à A7 · adresses</h3><b>C’est :</b> des cases qui contiennent une adresse de la mémoire.<br><b>Sert à :</b> désigner où lire ou écrire (TP2). <span class="mono">A7</span> est le pointeur de pile (TP3). Pas utilisés aujourd’hui.</div>
+    <div class="panel step" data-g="3" style="font-size:30px"><span class="tag">1 registre · 32 bits</span><h3>PC · compteur de programme</h3><b>C’est :</b> la case qui contient l’adresse de la <b>prochaine instruction</b> à exécuter.<br><b>Sert à :</b> savoir où l’on en est dans le programme. Il avance tout seul après chaque instruction.</div>
+    <div class="panel step" data-g="4" style="font-size:30px"><span class="tag">1 registre · 16 bits</span><h3>SR · registre d’état</h3><b>C’est :</b> une case dont les bits sont des <b>drapeaux</b> (un drapeau = un bit à 0 ou à 1).<br><b>Sert à :</b> mémoriser comment s’est passée la dernière opération : résultat nul, négatif, dépassement…</div>
+  </div>
+  <aside class="notes">3 min. Pour chaque registre : ce que c’est, puis à quoi il sert, puis le lien avec le TP. Aujourd’hui on n’utilise que D0 à D3, le PC et le SR. A0-A7 reviennent au TP2 et A7 au TP3 : ne pas s’y attarder. Le détail des drapeaux (X N Z V C) vient plus tard.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Comment un processeur exécute un programme</h2>
+  <p class="sub">Une boucle qui ne s’arrête jamais : chercher, décoder, exécuter, avancer.</p>
+  <div class="split even">
+    <div class="arch">
+      <div class="cpu step" data-g="1"><h4>Processeur</h4><div class="rg"><i class="hi">PC = $1000</i><i>D0…D7</i><i>A0…A7</i><i>SR</i></div></div>
+      <div class="bus step" data-g="2"><span>adresse ↓</span><span>↑ code</span></div>
+      <div class="ram step" data-g="3"><h4>Mémoire</h4>
+        <table class="mini">
+          <tr class="cur"><td>$1000</td><td>303C 0003</td><td>MOVE #3,D0</td><td>◂ PC</td></tr>
+          <tr><td>$1004</td><td>323C 0005</td><td>MOVE #5,D1</td><td></td></tr>
+          <tr><td>$1008</td><td>3600</td><td>MOVE D0,D3</td><td></td></tr>
+          <tr><td>$100A</td><td>D641</td><td>ADD D1,D3</td><td></td></tr>
+        </table></div>
+    </div>
+    <div class="col">
+      <ol class="num">
+        <li class="step" data-g="4"><span><b>Chercher</b> : lire en mémoire, à l’adresse contenue dans PC, le code de l’instruction</span></li>
+        <li class="step" data-g="5"><span><b>Décoder</b> : identifier l’opération, la taille et les opérandes</span></li>
+        <li class="step" data-g="6"><span><b>Exécuter</b> : calculer, écrire le résultat, mettre à jour les drapeaux</span></li>
+        <li class="step" data-g="7"><span><b>Avancer</b> : PC passe à l’instruction suivante (<span class="mono">$1000</span> puis <span class="mono">$1004</span>)</span></li>
+      </ol>
+      <div class="keep step" data-g="8">Le simulateur répète exactement cette boucle, <b>une instruction par clic</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">3 min. Dérouler les quatre étapes en pointant la ligne courante dans la mémoire. Insister : le processeur ne connaît que des codes (303C 0003), l’assembleur est un traducteur. Les adresses avancent de 4, 4, 2 octets car MOVE #3,D0 occupe 4 octets et MOVE D0,D3 seulement 2.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Binaire et hexadécimal : lire un registre</h2>
+  <p class="sub">Un chiffre hexadécimal = 4 bits. Le simulateur affiche tout en hexadécimal.</p>
+  <div class="hxg step" data-g="1">
+    <div class="hx"><b>0</b><span>0000</span><small>0</small></div><div class="hx"><b>1</b><span>0001</span><small>1</small></div><div class="hx"><b>2</b><span>0010</span><small>2</small></div><div class="hx"><b>3</b><span>0011</span><small>3</small></div>
+    <div class="hx"><b>4</b><span>0100</span><small>4</small></div><div class="hx"><b>5</b><span>0101</span><small>5</small></div><div class="hx"><b>6</b><span>0110</span><small>6</small></div><div class="hx"><b>7</b><span>0111</span><small>7</small></div>
+    <div class="hx"><b>8</b><span>1000</span><small>8</small></div><div class="hx"><b>9</b><span>1001</span><small>9</small></div><div class="hx"><b>A</b><span>1010</span><small>10</small></div><div class="hx"><b>B</b><span>1011</span><small>11</small></div>
+    <div class="hx"><b>C</b><span>1100</span><small>12</small></div><div class="hx"><b>D</b><span>1101</span><small>13</small></div><div class="hx"><b>E</b><span>1110</span><small>14</small></div><div class="hx"><b>F</b><span>1111</span><small>15</small></div>
+  </div>
+  <div class="grid3" style="flex:none">
+    <div class="ana step" data-g="2"><b class="t">Le symbole $</b>annonce un nombre hexadécimal. <span class="mono">$2D</span> et <span class="mono">2D</span> ne sont pas la même chose pour l’assembleur.</div>
+    <div class="ana step" data-g="3"><b class="t">$2D en binaire</b><span class="mono">0010 1101</span> = 2×16 + 13 = <b>45</b></div>
+    <div class="ana step" data-g="4"><b class="t">$55 en binaire</b><span class="mono">0101 0101</span> = 5×16 + 5 = <b>85</b></div>
+  </div>
+  <aside class="notes">2 min. Rappel rapide. Faire lire $7FFE à voix haute : 0111 1111 1111 1110. Montrer que 45 et 85 (la somme du II.1) s’écrivent $2D et $55 : on peut écrire #45 ou #$2D, c’est la même valeur.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Entiers signés : le complément à deux</h2>
+  <p class="sub">Le même motif de bits se lit de deux façons. Le bit de gauche est le bit de signe.</p>
+  <div class="split even">
+    <table class="tbl step" data-g="1">
+      <tr><th>Octet</th><th class="num">Non signé</th><th class="num">Signé</th></tr>
+      <tr><td class="mono">$00</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td class="mono">$7F</td><td class="num">127</td><td class="num">+127</td></tr>
+      <tr class="me"><td class="mono">$80</td><td class="num">128</td><td class="num"><b>−128</b></td></tr>
+      <tr><td class="mono">$82</td><td class="num">130</td><td class="num">−126</td></tr>
+      <tr><td class="mono">$FF</td><td class="num">255</td><td class="num">−1</td></tr>
+    </table>
+    <table class="tbl step" data-g="2">
+      <tr><th>Taille</th><th class="num">Non signé</th><th class="num">Signé</th></tr>
+      <tr><td class="mono">.B</td><td class="num">0 à 255</td><td class="num">−128 à +127</td></tr>
+      <tr><td class="mono">.W</td><td class="num">0 à 65 535</td><td class="num">−32 768 à +32 767</td></tr>
+      <tr><td class="mono">.L</td><td class="num">0 à 4,29 milliards</td><td class="num">±2,1 milliards</td></tr>
+    </table>
+  </div>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="3"><b class="t">Obtenir −5 sur 8 bits</b><span class="mono">0000 0101</span> → on inverse : <span class="mono">1111 1010</span> → on ajoute 1 : <span class="mono">1111 1011</span> = <b>$FB</b></div>
+    <div class="callout warn step" data-g="4">Sur 8 bits signés, <b>130 n’existe pas</b> : <span class="mono">$82</span> se lit −126. C’est ce que le drapeau <b>V</b> signale.</div>
+  </div>
+  <aside class="notes">2 min. L’addition est la même pour le processeur, signée ou non. C’est le programmeur qui interprète : C signale un dépassement en non signé, V en signé. $82 = 130 (non signé) ou −126 (signé) prépare le piège de la question II.1.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">La mémoire : des octets numérotés</h2>
+  <p class="sub">Chaque octet a une adresse. Un nombre sur plusieurs octets s’écrit à partir de l’adresse la plus basse.</p>
+  <div class="memrow step" data-g="1">
+    <div class="mc"><span>$2000</span><b>12</b></div><div class="mc"><span>$2001</span><b>34</b></div><div class="mc"><span>$2002</span><b>56</b></div><div class="mc"><span>$2003</span><b>78</b></div><div class="mc dim"><span>$2004</span><b>…</b></div>
+  </div>
+  <div class="grid3" style="flex:none">
+    <div class="panel step" data-g="2"><span class="tag">.B à $2000</span><h3 class="mono">$12</h3>un octet</div>
+    <div class="panel step" data-g="3"><span class="tag">.W à $2000</span><h3 class="mono">$1234</h3>deux octets, <b>poids fort en premier</b></div>
+    <div class="panel step" data-g="4"><span class="tag">.L à $2000</span><h3 class="mono">$12345678</h3>quatre octets</div>
+  </div>
+  <div class="grid2" style="flex:none">
+    <div class="callout step" data-g="5">Les mots et mots longs se placent à une adresse <b>paire</b>.</div>
+    <div class="callout good step" data-g="6">Dans le TP : <span class="mono">$FF9000</span> et <span class="mono">$FFA000</span> pour les données, <span class="mono">$FFB000</span> pour le résultat.</div>
+  </div>
+  <aside class="notes">2 min. Le 68000 range l’octet de poids fort à l’adresse la plus basse (« big-endian »). C’est ce qu’on verra dans la fenêtre mémoire pour le TP1 II.3. Une adresse impaire pour un mot provoque une erreur d’adresse.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Un programme, c’est une suite de codes en mémoire</h2>
+  <p class="sub">L’assembleur traduit chaque ligne lisible en un code que le processeur sait exécuter.</p>
+  <div class="split even">
+    <div class="col">
+      <div class="shot step" data-g="1"><img src="img/src_00.png" alt="Listing du programme TP1_00 : adresse, code machine et instruction"></div>
+      <div class="cap2 step" data-g="1">Capture du simulateur : <b>adresse</b>, <b>code machine</b> (hexadécimal), <b>instruction</b>.</div>
+    </div>
+    <div class="col">
+      <ol class="num">
+        <li class="step" data-g="2"><span><b>Écrire</b> le programme, avec des mnémoniques (<span class="mono">MOVE</span>, <span class="mono">ADD</span>…)</span></li>
+        <li class="step" data-g="3"><span><b>Assembler</b> : le code machine est produit (ex. <span class="mono">MOVE #3,D0</span> devient <span class="mono">303C 0003</span>)</span></li>
+        <li class="step" data-g="4"><span><b>Exécuter</b> : le processeur lit le code, une instruction après l’autre, à partir de l’adresse <span class="mono">$1000</span></span></li>
+      </ol>
+      <div class="keep step" data-g="5">Le <b>PC</b> contient l’adresse de la prochaine instruction. Le programme est placé à <span class="mono">$1000</span> par la directive <span class="mono">ORG</span>.</div>
+    </div>
+  </div>
+  <aside class="notes">2 min. Répond à la question 1 du TP (adresse d’implantation : $1000 à cause de ORG $1000). Montrer que MOVE #3,D0 se code 303C 0003 : 4 octets, donc l’instruction suivante est à $1004.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Une instruction travaille sur 8, 16 ou 32 bits</h2>
+  <p class="sub">La taille se donne en suffixe : <span class="mono">.B</span> octet, <span class="mono">.W</span> mot, <span class="mono">.L</span> mot long.</p>
+  <div class="szh"><span></span><span>bits 31–24</span><span>23–16</span><span>15–8</span><span>7–0</span><span></span></div>
+  <div class="sz step" data-g="1"><span class="lab">.L</span><i class="on">D0</i><i class="on">D0</i><i class="on">D0</i><i class="on">D0</i><span class="ex"><b>32 bits</b><small>le registre entier</small></span></div>
+  <div class="sz step" data-g="2"><span class="lab">.W</span><i>D0</i><i>D0</i><i class="on">D0</i><i class="on">D0</i><span class="ex"><b>16 bits</b><small>les 2 octets de droite</small></span></div>
+  <div class="sz step" data-g="3"><span class="lab">.B</span><i>D0</i><i>D0</i><i>D0</i><i class="on">D0</i><span class="ex"><b>8 bits</b><small>l’octet de droite</small></span></div>
+  <div class="callout warn step" data-g="4">Sans suffixe, l’assembleur choisit <b>.W</b> : <span class="mono">MOVE #3,D0</span> équivaut à <span class="mono">MOVE.W #3,D0</span>. Les bits restants du registre ne sont <b>pas modifiés</b>.</div>
+  <aside class="notes">2 min. Point clé pour la question I.5 : la taille choisie détermine quand un dépassement se produit. $7FFE + 5 déborde sur 16 bits, mais pas sur 32 bits.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Rappels">
+  <h2 class="title">Une ligne d’assembleur : quatre champs</h2>
+  <div class="line step" data-g="1"><span class="lb">START:</span>  <span class="mn">MOVE.W</span>  <span class="op">#5,D1</span>   <span class="cm">; D1 reçoit 5</span></div>
+  <div class="parts step" data-g="2">
+    <div class="p"><b>Étiquette</b>colonne 1 uniquement</div>
+    <div class="p"><b>Mnémonique.taille</b>l’opération à faire</div>
+    <div class="p"><b>Source, destination</b>dans cet ordre</div>
+    <div class="p"><b>Commentaire</b>tout ce qui suit <span class="mono">;</span></div>
+  </div>
+  <table class="tbl step" data-g="3">
+    <tr><th>Écriture</th><th>Signification</th><th>Exemple</th></tr>
+    <tr><td class="mono">#5</td><td>valeur immédiate, en décimal</td><td class="mono">MOVE #5,D1</td></tr>
+    <tr><td class="mono">$7FFE</td><td>le <span class="mono">$</span> annonce un nombre hexadécimal</td><td class="mono">MOVE #$7FFE,D0</td></tr>
+    <tr><td class="mono">D0</td><td>le contenu d’un registre</td><td class="mono">MOVE D0,D3</td></tr>
+    <tr><td class="mono">$FF9000</td><td>l’adresse d’une case mémoire</td><td class="mono">MOVE.B $FF9000,D0</td></tr>
+  </table>
+  <aside class="notes">3 min. Insister sur trois erreurs fréquentes : instruction écrite en colonne 1 (l’assembleur la prend pour une étiquette), # oublié (MOVE 5,D1 lit la mémoire à l’adresse 5), $ oublié (7FFE n’est pas de l’hexadécimal).</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions">
+  <h2 class="title">MOVE : copier une valeur</h2>
+  <p class="sub"><span class="mono">MOVE source,destination</span> : la destination reçoit une copie, la source ne change pas.</p>
+  <table class="tbl">
+    <tr><th>Instruction</th><th>Sens de la copie</th><th>Avant</th><th>Après</th></tr>
+    <tr class="step" data-g="1"><td class="mono">MOVE.W #3,D0</td><td>valeur → registre</td><td class="mono">D0 = 00000000</td><td class="mono">D0 = <span class="acc">00000003</span></td></tr>
+    <tr class="step" data-g="2"><td class="mono">MOVE.W D0,D3</td><td>registre → registre</td><td class="mono">D3 = 00000000</td><td class="mono">D3 = <span class="acc">00000003</span> <small class="muted">(D0 inchangé)</small></td></tr>
+    <tr class="step" data-g="3"><td class="mono">MOVE.B $FF9000,D0</td><td>mémoire → registre</td><td class="mono">[$FF9000] = 12</td><td class="mono">D0 = <span class="acc">12</span></td></tr>
+    <tr class="step" data-g="4"><td class="mono">MOVE.B D1,$FFB000</td><td>registre → mémoire</td><td class="mono">D1 = 0000002A</td><td class="mono">[$FFB000] = <span class="acc">2A</span></td></tr>
+  </table>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="5"><b class="t">Avec .B ou .W, le reste du registre est conservé</b><span class="mono">D0 = 12345678</span> puis <span class="mono">MOVE.B #$AB,D0</span> donne <span class="mono">D0 = 123456<span class="acc">AB</span></span></div>
+    <div class="ana step" data-g="6"><b class="t">Drapeaux</b>N et Z décrivent la valeur copiée. V et C sont remis à 0. X n’est pas modifié.</div>
+  </div>
+  <aside class="notes">3 min. Les quatre formes du tableau sont exactement celles du TP1. Insister sur l’ordre source puis destination, et sur la conservation des bits non concernés avec .B et .W (cause fréquente d’un résultat inattendu quand D0 contient déjà quelque chose).</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions">
+  <h2 class="title">ADD : additionner</h2>
+  <p class="sub"><span class="mono">ADD source,destination</span> : destination = destination + source.</p>
+  <div class="split even">
+    <div class="col">
+      <div class="code free step" data-g="1" style="font-size:34px"><span class="cm">retenues     1 1 1</span>
+              0 0 1 1    <span class="cm">D3 = 3</span>
+          +   0 1 0 1    <span class="cm">D1 = 5</span>
+              ---------
+              1 0 0 0    <span class="cm">D3 = 8</span></div>
+      <div class="cap2 step" data-g="1"><span class="mono">ADD D1,D3</span> en binaire sur 4 bits. D1 n’est pas modifié.</div>
+    </div>
+    <div class="col">
+      <div class="code free step" data-g="2" style="font-size:34px"><span class="cm">retenue sortante  ↓</span>
+          1 1 1 1  1 1 1 1    <span class="cm">$FF</span>
+      +   0 0 0 0  0 0 0 1    <span class="cm">$01</span>
+          -----------------
+      <span class="y">1</span>   0 0 0 0  0 0 0 0    <span class="cm">$00</span></div>
+      <div class="cap2 step" data-g="2"><span class="mono">ADD.B</span> : le résultat est <b>tronqué à 8 bits</b>, la retenue sortante met <b>C</b> et <b>X</b> à 1, et <b>Z</b> à 1.</div>
+    </div>
+  </div>
+  <div class="keep step" data-g="3">L’addition est la même en signé et en non signé. <b>C</b> signale un résultat faux en non signé, <b>V</b> un résultat faux en signé.</div>
+  <aside class="notes">3 min. Faire l’addition en colonnes comme à l’école, en binaire. Premier exemple : 3 + 5 sans dépassement. Second exemple : $FF + 1 sur un octet, le résultat tient dans 8 bits mais la retenue sort : C = 1 et Z = 1. Ce cas prépare la question II.2 sur le drapeau Z.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions">
+  <h2 class="title">AND : le ET logique, bit à bit</h2>
+  <p class="sub"><span class="mono">AND source,destination</span> : un bit du résultat vaut 1 seulement si les <b>deux</b> bits valent 1.</p>
+  <div class="split even">
+    <div class="col">
+      <table class="tbl step" data-g="1" style="width:auto">
+        <tr><th>a</th><th>b</th><th>a ET b</th></tr>
+        <tr><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+        <tr><td class="mono">0</td><td class="mono">1</td><td class="mono">0</td></tr>
+        <tr><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td></tr>
+        <tr class="me"><td class="mono">1</td><td class="mono">1</td><td class="mono"><b>1</b></td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="code free step" data-g="2" style="font-size:34px">    0 0 1 1    <span class="cm">D0 = 3</span>
+AND 0 1 0 1    <span class="cm">D1 = 5</span>
+    -------
+    0 0 0 1    <span class="cm">D0 = 1</span></div>
+      <div class="code free step" data-g="3" style="font-size:34px"><span class="cm">AND.B #$0F,D0   ; garder 4 bits</span>
+    0111 1011    <span class="cm">$7B</span>
+AND 0000 1111    <span class="cm">$0F</span>
+    ---------
+    0000 1011    <span class="cm">$0B</span></div>
+    </div>
+  </div>
+  <div class="callout step" data-g="4"><b>Usage typique :</b> un <b>masque</b> pour isoler certains bits. Drapeaux : N et Z mis à jour, V et C remis à 0.</div>
+  <aside class="notes">2 min. C’est l’instruction la plus simple du TP, mais c’est elle qui remet V à 0 à la fin du programme TP1_00 : d’où l’intérêt de regarder V juste après le ADD. Le masque $0F est un exemple d’usage, pas à retenir pour le TP.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions">
+  <h2 class="title">Les drapeaux disent comment l’opération s’est passée</h2>
+  <div class="sr">
+    <div class="fl step" data-g="1"><b>X</b><span>extension<br>(retenue chaînée)</span></div>
+    <div class="fl step" data-g="2"><b>N</b><span>négatif<br>bit de poids fort = 1</span></div>
+    <div class="fl step" data-g="3"><b>Z</b><span>zéro<br>résultat nul</span></div>
+    <div class="fl step hot" data-g="4"><b>V</b><span>débordement<br>résultat faux en signé</span></div>
+    <div class="fl step" data-g="5"><b>C</b><span>retenue<br>résultat faux en non signé</span></div>
+  </div>
+  <div class="ana step" data-g="6"><b class="t">Exemple : $7FFE + 5 sur 16 bits</b>$7FFE vaut +32 766, le plus grand positif sur 16 bits est +32 767. Le résultat <span class="mono">$8003</span> se lit comme un nombre <b>négatif</b> : N = 1 et <b>V = 1</b>.</div>
+  <div class="panel tint step" data-g="7"><span class="tag">Où les lire dans le simulateur</span>Le registre <b>SR</b> est affiché en binaire. Les <b>cinq derniers bits</b> sont X N Z V C :
+    <div class="code free" style="margin-top:14px; font-size:36px">SR = 00100000000<span class="y">01010</span>   <span class="cm">→  X=0  N=1  Z=0  V=1  C=0</span></div></div>
+  <aside class="notes">3 min. C’est le cœur de la partie I du TP. Faire prédire : « Que vaut V pour 3 + 5 ? » (0). « Et pour $7FFE + 5 sur 16 bits ? » (1). Ne pas détailler X (retenue pour ADDX, TP1 II.3 et TP2).</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions" style="gap:18px">
+  <h2 class="title">Comment les drapeaux se calculent</h2>
+  <table class="tbl fl5">
+    <tr><th>Addition</th><th>Résultat</th><th class="num">N</th><th class="num">Z</th><th class="num">V</th><th class="num">C</th><th>Explication</th></tr>
+    <tr class="step" data-g="1"><td class="mono">3 + 5 <small class="muted">(.W)</small></td><td class="mono">$0008</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="ex">Résultat positif, non nul, qui tient sur 16 bits : <b>aucun drapeau</b>.</td></tr>
+    <tr class="step" data-g="2"><td class="mono">$7FFE + 5 <small class="muted">(.W)</small></td><td class="mono">$8003</td><td class="num">1</td><td class="num">0</td><td class="num t-bad">1</td><td class="num">0</td><td class="ex">Deux positifs donnent un résultat dont le bit de gauche vaut 1 : <b>N = 1</b> et <b>V = 1</b>. Aucune retenue ne sort : C = 0.</td></tr>
+    <tr class="step" data-g="3"><td class="mono">$7F + 1 <small class="muted">(.B)</small></td><td class="mono">$80</td><td class="num">1</td><td class="num">0</td><td class="num t-bad">1</td><td class="num">0</td><td class="ex">+127 + 1 = +128 n’existe pas sur 8 bits signés : $80 se lit −128. <b>N = 1</b>, <b>V = 1</b>, C = 0.</td></tr>
+    <tr class="step" data-g="4"><td class="mono">$FF + 1 <small class="muted">(.B)</small></td><td class="mono">$00</td><td class="num">0</td><td class="num t-warn">1</td><td class="num">0</td><td class="num t-warn">1</td><td class="ex">$FF + 1 = $100 : on garde 8 bits, soit $00 (<b>Z = 1</b>), et le 1 de gauche sort (<b>C = 1</b>). En signé, −1 + 1 = 0 : V = 0.</td></tr>
+    <tr class="step" data-g="5"><td class="mono">45 + 85 <small class="muted">(.B)</small></td><td class="mono">$82</td><td class="num">1</td><td class="num">0</td><td class="num t-bad">1</td><td class="num">0</td><td class="ex">45 + 85 = 130, plus grand que +127 : $82 se lit −126. <b>N = 1</b>, <b>V = 1</b>. Pas de retenue : 130 tient sur 8 bits non signés.</td></tr>
+  </table>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="6" style="font-size:30px;padding:18px 30px"><b class="t">N et Z</b><b>N</b> = bit de gauche du résultat. <b>Z</b> = tous les bits du résultat valent 0.</div>
+    <div class="ana step" data-g="7" style="font-size:30px;padding:18px 30px"><b class="t">C et V</b><b>C</b> = une retenue sort du bit de gauche. <b>V</b> = deux positifs donnent un négatif, ou deux négatifs un positif.</div>
+  </div>
+  <aside class="notes">4 min. Faire prédire chaque ligne avant de la révéler, puis lire l’explication. $FF + 1 : en signé, −1 + 1 = 0, tout va bien (V = 0) ; en non signé, 255 + 1 = 256 ne tient pas sur 8 bits (C = 1). Dernière ligne : 45 + 85 = 130, positif + positif = « négatif » sur 8 bits, V = 1 : le piège de la question II.1.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les instructions">
+  <h2 class="title">Les quatre instructions du TP1</h2>
+  <table class="tbl">
+    <tr><th>Instruction</th><th>Effet</th><th>Drapeaux modifiés</th></tr>
+    <tr class="step" data-g="1"><td class="mono"><b>MOVE</b> src,dst</td><td>copie <span class="mono">src</span> dans <span class="mono">dst</span></td><td>N Z (V et C remis à 0)</td></tr>
+    <tr class="step" data-g="2"><td class="mono"><b>ADD</b> src,dst</td><td><span class="mono">dst = dst + src</span></td><td>X N Z V C</td></tr>
+    <tr class="step" data-g="3"><td class="mono"><b>AND</b> src,dst</td><td>ET logique, bit à bit</td><td>N Z (V et C remis à 0)</td></tr>
+    <tr class="step" data-g="4"><td class="mono"><b>TRAP</b> #0</td><td>arrête le programme dans le simulateur</td><td>—</td></tr>
+  </table>
+  <div class="callout step" data-g="5"><b>Piège de lecture :</b> <span class="mono">AND</span> remet V à 0. Pour observer le drapeau V d’une addition, regardez-le <b>juste après le ADD</b>, pas à la fin du programme.</div>
+  <div class="callout good step" data-g="6"><b>Plus tard :</b> <span class="mono">MOVEM</span> et <span class="mono">ADDX</span> (TP1 II.3 et TP2), <span class="mono">JSR</span> et <span class="mono">RTS</span> (TP3). Rien à retenir pour l’instant.</div>
+  <aside class="notes">2 min. Le simulateur affichera « TRAP exception occurred … Execution halted » : c’est le comportement attendu avec TRAP #0, pas une erreur. Le piège sur AND répond à la question 2 du TP.</aside>
+</section>
+
+<section class="slide divider" data-n="2">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">S</div>
+  <div class="eyebrow">Démonstration · 20 min</div>
+  <h2>Le simulateur Easy68K</h2>
+  <div class="q">Écrire, assembler, exécuter, <b>vérifier</b>. Tout ce qui suit est une vraie capture du programme TP1_00.</div>
+  <aside class="notes">Si possible, refaire les mêmes gestes en direct sur le simulateur pendant que les captures restent à l’écran.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">Deux outils : l’éditeur écrit, le simulateur exécute</h2>
+  <div class="split">
+    <div class="col">
+      <ol class="num">
+        <li class="step" data-g="1"><span><b>EDIT68K</b> : on écrit le fichier <span class="mono">.X68</span></span></li>
+        <li class="step" data-g="2"><span><kbd>F9</kbd> assemble. Il crée <span class="mono">.S68</span> (le code) et <span class="mono">.L68</span> (le listing)</span></li>
+        <li class="step" data-g="3"><span>Fenêtre d’état : <b>0 erreur</b> ? Bouton <b>Execute</b></span></li>
+        <li class="step" data-g="4"><span><b>SIM68K</b> s’ouvre avec le programme chargé</span></li>
+      </ol>
+      <div class="callout warn step" data-g="5">Des erreurs ? Lisez le message, corrigez le source, puis relancez <kbd>F9</kbd>.</div>
+    </div>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-end;gap:24px">
+      <div class="shot step" data-g="1" style="width:610px;flex:none"><img src="img/editeur.png" alt="Éditeur EDIT68K avec le programme TP1_00"></div>
+      <div class="shot step" data-g="3" style="width:340px;flex:none"><img src="img/assemblage.png" alt="Fenêtre Assembler Status : 0 erreur, 0 avertissement"></div>
+    </div>
+  </div>
+  <aside class="notes">2 min. Montrer le fichier créé dans C:\TP1 (étudiants : créer ce dossier). Si le message d’erreur est ligne N : l’erreur est souvent colonne 1 ou un # oublié.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">L’interface du simulateur</h2>
+  <div class="split" style="grid-template-columns:780px 1fr;gap:56px;align-items:start">
+    <div class="pinwrap">
+      <img src="img/interface.png" alt="Fenêtre du simulateur Easy68K avec le programme TP1_00 chargé">
+      <div class="pb step" data-g="1" data-n="1" style="left:7px;top:49px;width:274px;height:24px"></div>
+      <div class="pb step" data-g="2" data-n="2" style="left:9px;top:88px;width:190px;height:84px"></div>
+      <div class="pb step" data-g="3" data-n="3" style="left:203px;top:88px;width:188px;height:84px"></div>
+      <div class="pb step" data-g="4" data-n="4" style="left:394px;top:88px;width:152px;height:33px"></div>
+      <div class="pb step" data-g="5" data-n="5" style="left:470px;top:152px;width:112px;height:24px"></div>
+      <div class="pb step" data-g="6" data-n="6" style="left:9px;top:204px;width:757px;height:398px"></div>
+      <div class="pb step" data-g="7" data-n="7" style="left:9px;top:629px;width:757px;height:51px"></div>
+    </div>
+    <ol class="legend">
+      <li class="step" data-g="1"><span>Barre d’outils<small>exécuter, pas à pas, rembobiner</small></span></li>
+      <li class="step" data-g="2"><span>Registres de données <b>D0–D7</b></span></li>
+      <li class="step" data-g="3"><span>Registres d’adresses <b>A0–A7</b><small>A7 : pointeur de pile</small></span></li>
+      <li class="step" data-g="4"><span><b>SR</b> et drapeaux <span class="mono">X N Z V C</span></span></li>
+      <li class="step" data-g="5"><span><b>PC</b> : prochaine instruction<small>ici <span class="mono">$1000</span></small></span></li>
+      <li class="step" data-g="6"><span>Listing du programme<small>la ligne bleue est la prochaine à s’exécuter</small></span></li>
+      <li class="step" data-g="7"><span>Messages du simulateur</span></li>
+    </ol>
+  </div>
+  <aside class="notes">3 min. Parcourir les 7 zones dans l’ordre. Insister sur la ligne bleue = instruction pas encore exécutée, et sur le fait que les registres sont affichés en hexadécimal.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">Exécuter : tout d’un coup ou pas à pas</h2>
+  <table class="tbl">
+    <tr><th>Touche</th><th>Commande</th><th>Ce qu’elle fait</th></tr>
+    <tr class="step" data-g="1"><td><kbd>F8</kbd></td><td>Step Over</td><td><b>Une</b> instruction, puis arrêt. À utiliser dans ce TP.</td></tr>
+    <tr class="step" data-g="2"><td><kbd>F7</kbd></td><td>Trace Into</td><td>Une instruction (équivalent ici ; se distingue pour les sous-programmes, TP3).</td></tr>
+    <tr class="step" data-g="3"><td><kbd>F9</kbd></td><td>Run</td><td>Exécute <b>tout</b> le programme d’un coup.</td></tr>
+    <tr class="step" data-g="4"><td><kbd>Ctrl</kbd>+<kbd>F2</kbd></td><td>Rewind</td><td>Recommence : registres à zéro, PC revient à <span class="mono">$1000</span>.</td></tr>
+  </table>
+  <div class="grid2" style="flex:none">
+    <div class="callout bad step" data-g="5"><b>Attention :</b> <kbd>F10</kbd> n’est <b>pas</b> un pas à pas : c’est la trace automatique, qui exécute tout le programme.</div>
+    <div class="callout good step" data-g="6">Fin normale : « <i>TRAP exception… Execution halted</i> ». C’est l’effet de <span class="mono">TRAP #0</span>. Faites <b>Rewind</b> avant de relancer.</div>
+  </div>
+  <aside class="notes">2 min. Les boutons de la barre d’outils font la même chose que ces touches. Si le pas à pas ne réagit pas : cliquer d’abord dans la fenêtre du simulateur.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur" style="gap:12px">
+  <h2 class="title">Pas à pas : chaque instruction change un registre</h2>
+  <div class="stp"><div class="ins">départ<small>PC = $1000, tout est à zéro</small></div><div class="shot reg"><img src="img/reg_0.png" alt="Registres au départ"></div></div>
+  <div class="stp step" data-g="1"><div class="ins">MOVE #3,D0<small>D0 reçoit <span class="ch">3</span></small></div><div class="shot reg"><img src="img/reg_a.png" alt="D0 vaut 3"></div></div>
+  <div class="stp step" data-g="2"><div class="ins">MOVE #5,D1<small>D1 reçoit <span class="ch">5</span></small></div><div class="shot reg"><img src="img/reg_b.png" alt="D1 vaut 5"></div></div>
+  <div class="stp step" data-g="3"><div class="ins">MOVE D0,D3<small>D3 reçoit une copie de D0 : <span class="ch">3</span></small></div><div class="shot reg"><img src="img/reg_c.png" alt="D3 vaut 3"></div></div>
+  <div class="stp step" data-g="4"><div class="ins">ADD D1,D3<small>D3 = 3 + 5 = <span class="ch">8</span></small></div><div class="shot reg"><img src="img/reg_d.png" alt="D3 vaut 8"></div></div>
+  <div class="stp step" data-g="5"><div class="ins">AND D1,D0<small>D0 = 3 ET 5 = <span class="ch">1</span></small></div><div class="shot reg"><img src="img/reg_e.png" alt="D0 vaut 1"></div></div>
+  <aside class="notes">4 min, à dérouler au rythme de la classe. Avant chaque clic, demander la valeur attendue. Vérifier à voix haute en binaire : 011 ET 101 = 001. Noter aussi PC qui avance de 4, 4, 2, 2, 2 octets selon la taille du code machine, et la colonne Cycles.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">Vérifier un résultat : prédire, regarder, comparer</h2>
+  <div class="split" style="grid-template-columns:830px 1fr;gap:56px;align-items:start">
+    <div class="col"><div class="shot step" data-g="1"><img src="img/final.png" alt="Simulateur à la fin de l’exécution de TP1_00"></div></div>
+    <div class="col">
+      <ol class="num">
+        <li class="step" data-g="1"><span><b>Prédire</b> avant d’exécuter<small class="small"><br>3 + 5 = 8</small></span></li>
+        <li class="step" data-g="2"><span><b>Lire</b> le registre de destination<small class="small"><br><span class="mono">D3 = 00000008</span></small></span></li>
+        <li class="step" data-g="3"><span><b>Contrôler</b> les drapeaux<small class="small"><br>Z = 0, N = 0, V = 0</small></span></li>
+        <li class="step" data-g="4"><span><b>Comparer</b> avec la prédiction<small class="small"><br>écart ? relisez le programme</small></span></li>
+      </ol>
+      <div class="callout step" data-g="5">Les valeurs sont en <b>hexadécimal</b> : <span class="mono">0000000A</span> vaut 10.</div>
+    </div>
+  </div>
+  <aside class="notes">2 min. Insister : on ne regarde pas le simulateur pour « voir ce qui se passe », on le regarde pour confirmer ou infirmer une prédiction écrite avant.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">Le drapeau V en pratique : <span class="mono">$7FFE + 5</span></h2>
+  <div class="split even">
+    <div class="col">
+      <div class="shot reg step" data-g="1"><img src="img/reg_v.png" alt="D3 vaut 00008003 et V vaut 1 après l’addition"></div>
+      <div class="cap2 step" data-g="1">Capture juste après <span class="mono">ADD D1,D3</span>, avec <span class="mono">D0 = $7FFE</span>.</div>
+      <div class="sr step" data-g="2" style="margin-top:6px">
+        <div class="fl"><b>0</b><span>X</span></div><div class="fl"><b>1</b><span>N</span></div><div class="fl"><b>0</b><span>Z</span></div><div class="fl hot"><b>1</b><span>V</span></div><div class="fl"><b>0</b><span>C</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <p class="txt step" data-g="3"><span class="mono">$7FFE + 5 = $8003</span> sur 16 bits : le résultat est lu comme <b>négatif</b>. Le processeur le signale avec <b>V = 1</b>.</p>
+      <p class="txt step" data-g="4">Pour mettre <span class="mono">$7FFE</span> dans D0 sans modifier le programme : <b>double-clic</b> sur le champ D0, tapez la valeur, <kbd>Entrée</kbd>. Vérifiez ce qui s’affiche.</p>
+      <div class="callout good step" data-g="5"><b>Question I.5 :</b> comment éviter V = 1 ? Pensez aux <b>tailles</b> <span class="mono">.B .W .L</span> : sur 32 bits, $8003 est encore positif.</div>
+    </div>
+  </div>
+  <aside class="notes">3 min. La capture montre D3 = 00008003 et SR = …01010 (N = 1, V = 1). Laisser les étudiants trouver la modification (passer en .L). Rappeler : regarder V juste après le ADD.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Le simulateur">
+  <h2 class="title">La mémoire : des octets rangés par adresse</h2>
+  <div class="split" style="grid-template-columns:1fr 760px;gap:56px;align-items:start">
+    <div class="col">
+      <div class="code free step" data-g="1" style="font-size:27px;line-height:1.5;padding:18px 28px"><span class="cm">; données écrites dans le source</span>
+    <span class="k">ORG</span>   $FF9000
+A   <span class="k">DC.B</span>  $12
+    <span class="k">ORG</span>   $FFA000
+B   <span class="k">DC.B</span>  $18
+    <span class="k">ORG</span>   $1000
+START:
+    <span class="k">MOVE.B</span> A,D0
+    <span class="k">MOVE.B</span> B,D1
+    <span class="k">ADD.B</span>  D0,D1
+    <span class="k">MOVE.B</span> D1,$FFB000</div>
+      <div class="shot reg step" data-g="2"><img src="img/reg_II2.png" alt="D0 vaut 12 et D1 vaut 2A après l’addition en mémoire"></div>
+      <div class="cap2 step" data-g="2"><span class="mono">$12 + $18 = $2A</span>, vu dans <span class="mono">D1</span>.</div>
+    </div>
+    <div class="col">
+      <div class="shot step" data-g="3"><img src="img/memoire.png" alt="Fenêtre mémoire du simulateur"></div>
+      <div class="cap2 step" data-g="3"><b>View › Memory</b> : une ligne = 16 octets. À gauche l’adresse, à droite la lecture en caractères.</div>
+    </div>
+  </div>
+  <aside class="notes">3 min. Pour la partie II.2 : les étudiants saisissent les données dans View > Memory à l’adresse $FF9000 et $FFA000, puis lisent le résultat à $FFB000. La variante DC.B (fichier TP1_II2_data.X68) évite de ressaisir les données après chaque Rewind. L’adresse se tape dans le champ en haut à gauche de la fenêtre mémoire : vérifier ce qui est affiché avant de valider.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="À vous de jouer">
+  <h2 class="title">Les pièges classiques</h2>
+  <div class="grid3">
+    <div class="panel trap step" data-g="1"><span class="tag">Piège 1</span><h3>Colonne 1</h3>Seules les étiquettes (et <code>START</code>) vont en colonne 1. Une instruction décalée d’au moins un espace.</div>
+    <div class="panel trap step" data-g="2"><span class="tag">Piège 2</span><h3>Taille par défaut</h3><code>MOVE</code> sans suffixe travaille sur <b>16 bits</b>. Précisez <code>.B</code>, <code>.W</code> ou <code>.L</code>.</div>
+    <div class="panel trap step" data-g="3"><span class="tag">Piège 3</span><h3># et $</h3><code>#5</code> est une valeur, <code>5</code> une adresse. <code>$7FFE</code> est hexadécimal, <code>7FFE</code> non.</div>
+    <div class="panel trap step" data-g="4"><span class="tag">Piège 4</span><h3>Source, destination</h3>Dans <code>MOVE D0,D3</code>, D0 est copié <b>dans</b> D3, et non l’inverse.</div>
+    <div class="panel trap step" data-g="5"><span class="tag">Piège 5</span><h3>Après TRAP</h3>Le programme est arrêté. <b>Ctrl+F2</b> pour recommencer, ou les registres gardent leurs valeurs.</div>
+    <div class="panel trap step" data-g="6"><span class="tag">Piège 6</span><h3>45 + 85</h3>Le résultat, 130, dépasse +127 : sur 8 bits signés, V passe à 1. Choisissez bien la taille.</div>
+  </div>
+  <aside class="notes">2 min. Les pièges 1 à 3 sont ceux qu’on rencontre dans les 10 premières minutes. Le piège 6 prépare la question II.1.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="À vous de jouer" style="gap:16px">
+  <h2 class="title">À vous de jouer : TP1 <span class="muted" style="font-size:34px;font-family:var(--font);font-weight:600">· en binômes, appelez-moi à chaque point de contrôle</span></h2>
+  <div class="tl2">
+    <div class="panel step" data-g="1"><span class="tag">I.1 à I.3</span><h3>Premier programme</h3>Créer, assembler, exécuter. Repérer Dn, An, PC et SR.</div>
+    <div class="panel step" data-g="2"><span class="tag">I.4 à I.5</span><h3>Le drapeau V</h3>Le provoquer avec <span class="mono">$7FFE</span>, puis le faire disparaître.</div>
+    <div class="panel step" data-g="3"><span class="tag">II.1</span><h3>45 + 85</h3>Écrire seul le programme et vérifier le résultat.</div>
+    <div class="panel step" data-g="4"><span class="tag">II.2</span><h3>Addition en mémoire</h3>Données dans la mémoire, résultat lu en mémoire, drapeau Z.</div>
+  </div>
+  <div class="panel tint step" data-g="5"><span class="tag">Points de contrôle</span>
+    <div class="chk">
+      <div><span>Le programme s’assemble avec <b>0 erreur</b> et s’exécute pas à pas.</span></div>
+      <div><span>V = 1 <b>prédit</b>, puis observé ; puis V = 0 après correction.</span></div>
+      <div><span>$12 + $18 : le résultat est lu à l’adresse de sortie. Z = 1 obtenu avec une autre donnée.</span></div>
+    </div>
+  </div>
+  <div class="keep step" data-g="6">Sujet, fichiers de départ et dépôt Classroom : <a href="tp.html" style="color:#fff;font-weight:700">page du TP 1</a>. L’addition 64 bits (II.3) est pour la <b>séance suivante</b>.</div>
+  <aside class="notes">Lancer les binômes. Passer vérifier les trois points de contrôle. Repères de temps : I en 35 min, II.1 en 10 min, II.2 en 25 min. Fichiers de référence dans le dossier TP1_sources (TP1_00, TP1_I5, TP1_II1, TP1_II2, TP1_II2_data, TP1_II3).</aside>
+</section>
+
+<div id="foot"><span><b>Prof. Yassine Ben-Aboud</b> · ENSIAS · Microprocesseur · TP1 · Prise en main d’Easy68K</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/deck.js"></script>
+</body>
+</html>

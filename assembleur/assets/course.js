@@ -1,0 +1,29 @@
+/* Registre du cours. Pour ajouter une séance : modifier uniquement ce fichier, puis republier.
+   Les chemins sont relatifs au dossier assembleur/.
+   - diaporama : page du diaporama de la séance
+   - tp        : sujet de TP interactif (réponses enregistrées dans le navigateur, export JSON)
+   - fichiers  : fichiers de départ à télécharger
+   - depot     : lien Google Classroom où déposer le travail
+   - statut    : "disponible" | "bientot" */
+window.COURSE = {
+  titre: "TP assembleur · Microprocesseur",
+  module: "Programmation en assembleur MC68000 avec le simulateur EASy68K",
+  ecole: "ENSIAS · Université Mohammed V de Rabat",
+  annee: "2026–2027",
+  enseignant: "Prof. Yassine Ben-Aboud",
+  classroom: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n",
+  seances: [
+    {
+      n: 1, titre: "Prise en main d’EASy68K", duree: "2 h · diaporama d’introduction, puis TP 1", statut: "disponible",
+      resume: "Registres et drapeaux, écrire, assembler et exécuter pas à pas un programme, premières additions, addition en mémoire.",
+      diaporama: "s1/seance1.html", tp: "s1/tp.html",
+      fichiers: [
+        { nom: "TP1_00.X68", type: "premier programme", chemin: "s1/code/TP1_00.X68" },
+        { nom: "TP1_II2.X68", type: "addition en mémoire", chemin: "s1/code/TP1_II2.X68" }
+      ],
+      depot: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n"
+    },
+    { n: 2, titre: "Mémoire et addition sur 64 bits", duree: "2 h", statut: "bientot", resume: "Adressage, MOVEM, ADDX et retenue chaînée (TP 1 partie II.3 et TP 2).", diaporama: null },
+    { n: 3, titre: "Pile et sous-programmes", duree: "2 h", statut: "bientot", resume: "JSR, RTS, pile, adressage relatif au PC (TP 3).", diaporama: null }
+  ]
+};
