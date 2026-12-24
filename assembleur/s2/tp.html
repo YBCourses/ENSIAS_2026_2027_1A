@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 2 · Addition sur 64 bits et adressage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body data-tp="tp2" data-seance="2" data-titre="TP 2 · Addition sur 64 bits et adressage">
+<header class="top"><div class="gut">
+  <div class="plate"><img src="../assets/logo-ensias.png" alt="ENSIAS"><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Microprocesseur · Séance 2</div>
+  <h1>TP 2 · Addition sur 64 bits et adressage</h1>
+  <div class="meta"><span>Durée : environ 1 h 10</span><span>Outil : EASy68K (Windows)</span><span>Yassine Ben-Aboud</span></div>
+  <nav class="links"><a href="../index.html">Accueil du cours</a><a href="seance2.html">Diaporama</a><a class="cur" href="tp.html">Sujet du TP 2</a><a href="https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n" target="_blank" rel="noopener">Google Classroom</a><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></nav>
+</div></header>
+
+<div class="gut layout">
+<aside class="toc"><h4>Sommaire</h4>
+  <a href="#identite">Vos informations</a>
+  <a href="#idee">L’idée du TP</a>
+  <a href="#p1">Partie 1 · Adressage absolu</a>
+  <a href="#p2">Partie 2 · Comprendre le programme</a>
+  <a href="#p3">Partie 2 · Assembler</a>
+  <a href="#p4">Partie 2 · Placer les données</a>
+  <a href="#p5">Partie 2 · Exécuter pas à pas</a>
+  <a href="#p6">Partie 2 · Vérifier et analyser</a>
+  <a href="#p7">Bonus · Une boucle</a>
+  <a href="#envoi">Rendre le TP</a>
+  <a href="#aide">Aide</a>
+</aside>
+<article>
+
+<h2 id="identite">Vos informations</h2>
+<div class="ident">
+  <label>Nom<input id="f-nom" data-k="nom" autocomplete="family-name" placeholder="Nom de famille"></label>
+  <label>Prénom<input id="f-prenom" data-k="prenom" autocomplete="given-name" placeholder="Prénom"></label>
+  <label>Groupe ou filière<input id="f-groupe" data-k="groupe" placeholder="Par exemple : 1A, groupe 2"></label>
+</div>
+<p style="font-size:14px;color:var(--muted)">Vos réponses sont enregistrées automatiquement dans ce navigateur.</p>
+
+<h2 id="idee">L’idée du TP</h2>
+<p>Un registre du 68000 contient <b>32 bits</b>. Pour additionner deux nombres de <b>64 bits</b>, on coupe chacun en deux moitiés de 32 bits : le <b>poids fort</b> (la moitié de gauche) et le <b>poids faible</b> (la moitié de droite).</p>
+<p>On additionne comme à l’école, <b>de droite à gauche</b> : d’abord les poids faibles, puis les poids forts en ajoutant la <b>retenue</b>.</p>
+<pre class="code">                     poids fort       poids faible
+premier nombre          D0                D1
+second nombre         + D2              + D3
+                     ------------     ------------
+instruction          ADDX.L D2,D0     ADD.L D3,D1
+
+ordre              2e : ajoute X  &lt;--  1er : fabrique X</pre>
+<div class="callout">Le drapeau <b>X</b> garde la retenue entre les deux additions. <code>ADD</code> le fabrique, <code>ADDX</code> l’utilise.</div>
+
+<h3>Un exemple complet, avec d’autres données que celles du TP</h3>
+<p>Additionnons <code>$0000000180000000</code> et <code>$0000000290000000</code>.</p>
+<div class="stepline"><b class="num">1</b><div><b>Poids faibles</b> : <code>$80000000 + $90000000 = $110000000</code>. Le résultat demande 33 bits. D1 garde <code>$10000000</code> et le « 1 » de gauche part dans <b>X</b>.</div></div>
+<div class="stepline"><b class="num">2</b><div><b>Poids forts</b> : <code>$00000001 + $00000002 + X</code>, soit <code>1 + 2 + 1 = 4</code>. D0 reçoit <code>$00000004</code>.</div></div>
+<div class="stepline"><b class="num">3</b><div><b>Résultat</b> : D0 puis D1, soit <code>$0000000410000000</code>. Avec un simple <code>ADD</code> à l’étape 2, on aurait trouvé 3 : la retenue aurait été perdue.</div></div>
+
+<h2 id="p1">Partie 1 · La version en adressage absolu <span class="dur">20 min</span></h2>
+<p>C’est le même calcul, avec des adresses écrites directement dans les instructions (TP 1, partie II.3).</p>
+<div class="step-tp"><b>1.1</b> Ouvrez <a href="code/TP1_II3.X68" download>TP1_II3.X68</a> dans <b>EDIT68K</b> et assemblez avec <code>F9</code>. Des erreurs apparaissent : c’est voulu.</div>
+<div class="step-tp"><b>1.2</b> Pour chaque erreur, l’assembleur donne un <b>numéro de ligne</b>. Lisez la ligne <b>caractère par caractère</b> : certains caractères se ressemblent beaucoup. Corrigez une erreur, réassemblez, et recommencez jusqu’à <b>0 erreur</b>.</div>
+<div class="step-tp"><b>1.3</b> Ajoutez ce qu’il faut pour obtenir un programme complet : <code>ORG $1000</code> et <code>START:</code> au début, <code>END START</code> à la fin.</div>
+<div class="step-tp"><b>1.4</b> Avant d’exécuter, demandez-vous : <code>MOVEM.L $0FF9000,D0-D3</code> lit combien d’octets, et dans quel ordre les registres sont-ils remplis ? Placez ensuite les données pour additionner <code>$12345678</code> et <code>$90ABCDEF</code>.</div>
+<div class="callout warn">Ces deux nombres ne font que 32 bits, alors que le programme en attend deux de 64. Réfléchissez à la moitié de gauche de chacun.</div>
+<div class="step-tp"><b>1.5</b> Ouvrez le simulateur (<b>Execute</b>) et avancez avec <code>F8</code>. Vérifiez le résultat.</div>
+<ol>
+  <li data-q="p1_corr" data-rows="3">Quelles erreurs avez-vous trouvées et corrigées ?</li>
+  <li data-q="p1_q1" data-rows="4">Expliquez le fonctionnement de ce programme.</li>
+  <li data-q="p1_q2" data-rows="3">Pour additionner <code>$12345678</code> et <code>$90ABCDEF</code>, où avez-vous mis ces valeurs ? Précisez les adresses.</li>
+  <li data-q="p1_q3">Où visualise-t-on le résultat de l’addition ?</li>
+</ol>
+
+<h2 id="p2">Partie 2 · Comprendre le programme du TP 2 <span class="dur">10 min</span></h2>
+<pre class="code" data-lang="68000">        ORG     $1000
+START:
+        LEA     $0FF8000,A0
+        MOVEA.L #$0FF9000,A1
+        MOVEM.L (A0)+,D0-D3
+        ADD.L   D3,D1
+        ADDX.L  D2,D0
+        MOVEM.L D0-D1,(A1)
+        TRAP    #0
+        END     START</pre>
+
+<h3><code>LEA $0FF8000,A0</code></h3>
+<p><b>LEA</b> veut dire « charger l’adresse ». Le nombre <code>$0FF8000</code> est rangé dans <b>A0</b>. La mémoire n’est pas lue. A0 devient un <b>pointeur</b> : il désigne la case où commencent les données.</p>
+
+<h3><code>MOVEA.L #$0FF9000,A1</code></h3>
+<p>Le <code>#</code> signifie « la valeur elle-même ». A1 reçoit le nombre <code>$0FF9000</code> : c’est là que le résultat sera écrit. Ici, <code>LEA</code> et <code>MOVEA.L #</code> font le même travail avec deux écritures différentes. <b>Sans le <code>#</code></b>, <code>MOVEA.L</code> irait lire le contenu de la mémoire à cette adresse.</p>
+
+<h3><code>MOVEM.L (A0)+,D0-D3</code></h3>
+<p><b>MOVEM</b> transfère plusieurs registres d’un coup. <code>(A0)</code> signifie « à l’adresse contenue dans A0 ». Le <code>+</code> signifie qu’A0 <b>avance</b> après chaque lecture, de 4 octets puisqu’on lit des mots longs. Les registres sont remplis dans l’ordre D0, D1, D2, D3.</p>
+<div class="tw"><table class="tbl">
+  <tr><th>Adresse lue</th><th>Registre rempli</th><th>Rôle</th></tr>
+  <tr><td><code>$FF8000</code> à <code>$FF8003</code></td><td>D0</td><td>premier nombre, poids fort</td></tr>
+  <tr><td><code>$FF8004</code> à <code>$FF8007</code></td><td>D1</td><td>premier nombre, poids faible</td></tr>
+  <tr><td><code>$FF8008</code> à <code>$FF800B</code></td><td>D2</td><td>second nombre, poids fort</td></tr>
+  <tr><td><code>$FF800C</code> à <code>$FF800F</code></td><td>D3</td><td>second nombre, poids faible</td></tr>
+</table></div>
+
+<h3><code>ADD.L D3,D1</code></h3>
+<p>Calcule <code>D1 = D1 + D3</code> (les poids faibles). Tous les drapeaux sont mis à jour. Si le résultat dépasse 32 bits, <b>X</b> et <b>C</b> passent à 1.</p>
+
+<h3><code>ADDX.L D2,D0</code></h3>
+<p>Calcule <code>D0 = D0 + D2 + X</code> (les poids forts plus la retenue). C’est pour cela qu’il faut l’exécuter <b>après</b> <code>ADD.L</code>.</p>
+
+<h3><code>MOVEM.L D0-D1,(A1)</code></h3>
+<p>Le sens est inversé : les registres D0 puis D1 sont <b>écrits en mémoire</b>, 8 octets à partir de l’adresse contenue dans A1.</p>
+
+<h3><code>TRAP #0</code></h3>
+<p>Arrête le programme. Le message « TRAP exception occurred… Execution halted » est <b>normal</b>.</p>
+
+<h2 id="p3">Partie 2 · Écrire et assembler <span class="dur">5 min</span></h2>
+<div class="step-tp"><b>2.1</b> Dans <b>EDIT68K</b>, créez un nouveau fichier et tapez le programme, ou ouvrez <a href="code/TP2.X68" download>TP2.X68</a>. Seule l’étiquette <code>START:</code> est en première colonne.</div>
+<div class="step-tp"><b>2.2</b> Enregistrez dans votre dossier sous <b>TP2.X68</b>, puis assemblez avec <code>F9</code>. La fenêtre d’état doit indiquer <b>0 erreur et 0 avertissement</b>.</div>
+<div class="step-tp"><b>2.3</b> Cliquez sur <b>Execute</b>. Dans le simulateur, la colonne de gauche donne l’<b>adresse</b> de chaque instruction, puis son <b>code machine</b>. Recopiez les adresses :</div>
+<div class="tw"><table class="tbl" data-table="adr" data-title="Adresses des instructions">
+  <tr><th>Instruction</th><th>Adresse</th><th>Code machine</th><th>Taille (octets)</th></tr>
+  <tr><td><code>LEA</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVEA.L</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVEM.L (A0)+</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>ADD.L</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>ADDX.L</code></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+
+<h2 id="p4">Partie 2 · Placer les données <span class="dur">10 min</span></h2>
+<p>On veut additionner <code>$0123456789ABCDEF</code> et <code>$FEDCBA9876543210</code>. Il faut écrire ces <b>16 octets</b> en mémoire à partir de <code>$FF8000</code>, <b>avant</b> d’exécuter. Le 68000 range l’octet de poids fort à l’adresse la plus basse : on les écrit donc de gauche à droite, deux chiffres hexadécimaux par octet.</p>
+<div class="step-tp"><b>2.4</b> Préparez d’abord le découpage sur cette page :</div>
+<div class="tw"><table class="tbl" data-table="octets" data-title="Découpage des données">
+  <tr><th>À partir de</th><th>Octet 0</th><th>Octet 1</th><th>Octet 2</th><th>Octet 3</th></tr>
+  <tr><td><code>$FF8000</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>$FF8004</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>$FF8008</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>$FF800C</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>2.5 · Méthode du sujet</b> Dans le simulateur, ouvrez <b>View › Memory</b>. Saisissez <code>00FF8000</code> dans la case d’adresse, en haut à gauche, puis tapez vos octets. <b>Relisez</b> l’adresse et les valeurs affichées avant de continuer.</div>
+<div class="step-tp"><b>2.6 · Autre méthode</b> Si la saisie pose problème, écrivez les données dans le programme avec la directive <code>DC.L</code>, qui range des mots longs. Ajoutez ces lignes <b>avant</b> <code>ORG $1000</code> en complétant les valeurs, puis réassemblez :</div>
+<pre class="code" data-lang="68000">        ORG     $0FF8000
+        DC.L    $........,$........     ; premier nombre
+        DC.L    $........,$........     ; second nombre</pre>
+
+<h2 id="p5">Partie 2 · Exécuter pas à pas <span class="dur">15 min</span></h2>
+<div class="step-tp"><b>2.7</b> Avancez avec <code>F8</code>, <b>une instruction à la fois</b>. Avant chaque appui : <b>prédisez</b> ce qui va changer. La ligne bleue est la prochaine instruction, pas encore exécutée.</div>
+<div class="step-tp"><b>2.8</b> Après chaque instruction, notez les registres en hexadécimal et le drapeau <b>X</b>. X est le premier des cinq derniers bits de <b>SR</b> (X N Z V C).</div>
+<div class="tw"><table class="tbl" data-table="pas" data-title="Registres après chaque instruction">
+  <tr><th>Après</th><th>A0</th><th>A1</th><th>D0</th><th>D1</th><th>D2</th><th>D3</th><th>X</th></tr>
+  <tr><td><code>LEA</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVEA.L</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>MOVEM.L</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>ADD.L</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td><code>ADDX.L</code></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="callout">Point de contrôle : après le <code>MOVEM.L</code>, D0 à D3 doivent contenir vos deux nombres. Sinon, les données sont mal placées : revenez à l’étape 2.4.</div>
+
+<h2 id="p6">Partie 2 · Vérifier et analyser <span class="dur">10 min</span></h2>
+<div class="step-tp"><b>2.9</b> Faites l’addition <b>à la main</b>, en deux moitiés, et comparez avec D0 et D1.</div>
+<div class="step-tp"><b>2.10</b> Exécutez le dernier <code>MOVEM.L</code>, puis ouvrez <b>View › Memory</b> à l’adresse <code>00FF9000</code>. Vérifiez que les 8 octets correspondent à D0 puis D1.</div>
+<p><b>Question 1</b></p>
+<ol>
+  <li data-q="q1" data-rows="6">Expliquez le fonctionnement de ce programme. Dites, dans l’ordre : où sont les données, ce que contient chaque registre, pourquoi il y a deux additions, et où va le résultat.</li>
+</ol>
+<p><b>Question 2</b></p>
+<ol>
+  <li data-q="q2" data-rows="4">La retenue est-elle utilisée avec les données proposées ? Justifiez à partir de vos relevés.</li>
+</ol>
+<div class="step-tp"><b>2.11</b> Proposez <b>d’autres données</b> qui montrent un cas différent. <b>Prédisez</b> le résultat et X, puis vérifiez au simulateur.</div>
+<div class="tw"><table class="tbl" data-table="essai" data-title="Vos données">
+  <tr><th>Essai</th><th>Premier nombre</th><th>Second nombre</th><th>Résultat prédit</th><th>X après ADD.L</th><th>Résultat observé</th></tr>
+  <tr><td>1</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>2</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="q3" data-rows="3">Pourquoi avez-vous choisi ces données ? Que se passerait-il si on remplaçait <code>ADDX</code> par <code>ADD</code> ?</li>
+</ol>
+
+<h2 id="p7">Bonus · Une boucle pour préparer le TP 3 <span class="dur">si le temps le permet</span></h2>
+<p>Additionnez les 5 octets d’un tableau. Trois ingrédients : un <b>pointeur</b> (A0), un <b>compteur</b> (D1) et une <b>somme</b> (D0) mise à zéro avant la boucle.</p>
+<div class="step-tp"><b>3.1</b> Complétez les deux lignes manquantes, assemblez, puis suivez D1 tour par tour avec <code>F8</code>.</div>
+<pre class="code" data-lang="68000">        ORG     $1000
+START:
+        LEA     TAB,A0
+        CLR.B   D0              ; somme = 0
+        MOVE.W  #5,D1           ; compteur
+BCL     ADD.B   (A0)+,D0
+        ; à compléter : retirer 1 au compteur
+        ; à compléter : recommencer tant qu’il n’est pas nul
+        TRAP    #0
+TAB     DC.B    1,2,3,4,5
+        END     START</pre>
+<ol>
+  <li data-q="b_code" data-mono data-rows="3">Vos deux lignes, et la valeur finale de D0.</li>
+</ol>
+
+<h2 id="envoi">Rendre le TP · Google Classroom</h2>
+<div class="stepline"><b class="num">1</b><div><label class="chk"><input type="checkbox" data-k="code_ok"> J’ai assemblé et exécuté tous les programmes de ce TP</label></div></div>
+<div class="stepline"><b class="num">2</b><div><b>Exportez</b> votre compte rendu.
+  <div class="btns"><button class="btn" id="btn-export" type="button">Exporter mon compte rendu (JSON)</button><button class="btn sec" id="btn-copy" type="button">Copier le JSON</button></div>
+  <div id="export-msg" class="msg" role="status"></div></div></div>
+<div class="stepline"><b class="num">3</b><div><b>Déposez</b> sur Google Classroom le fichier <code>TP2_NOM_Prenom.json</code>, <code>TP1_II3.X68</code> corrigé, <code>TP2.X68</code> et, si vous l’avez fait, votre boucle.
+  <div class="btns"><a class="btn" href="https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n" target="_blank" rel="noopener">Ouvrir la classe Google Classroom</a></div></div></div>
+<div class="warn" style="margin-top:16px">Sur un autre ordinateur, reprenez votre travail : <label class="btn sec" style="cursor:pointer;margin-left:6px">Importer un JSON<input id="file-import" type="file" accept=".json,application/json" style="display:none"></label> <button class="btn sec" id="btn-reset" type="button" style="margin-left:6px">Tout effacer</button></div>
+<div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
+
+<h2 id="aide">Aide</h2>
+<details><summary>D0 à D3 ne contiennent pas mes données après le MOVEM</summary><div>Vérifiez l’adresse dans la fenêtre mémoire (<code>00FF8000</code>) et l’ordre des 16 octets. Après un nouvel assemblage ou un rechargement, les valeurs saisies à la main peuvent avoir disparu : ressaisissez-les ou utilisez <code>DC.L</code>.</div></details>
+<details><summary>Le résultat a 1 de moins que prévu</summary><div>Vérifiez que la seconde addition est bien <code>ADDX.L</code>, et qu’aucune autre instruction de calcul n’a été ajoutée entre les deux additions.</div></details>
+<details><summary>Une erreur à l’assemblage alors que la ligne semble correcte</summary><div>Cherchez un chiffre <code>1</code> à la place de la lettre <code>L</code>, un chiffre <code>0</code> et une lettre <code>O</code> confondus, ou un point mal placé.</div></details>
+<details><summary>Le programme semble exécuté d’un coup</summary><div>Vous avez utilisé <code>F9</code> ou <code>F10</code>. Faites <b>Rewind</b> (<code>Ctrl+F2</code>) et avancez avec <code>F8</code>.</div></details>
+</article>
+</div>
+<script src="../assets/doc.js"></script>
+<script src="../assets/tp.js"></script>
+</body>
+</html>

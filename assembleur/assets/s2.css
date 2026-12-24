@@ -1,0 +1,29 @@
+/* Compléments de la séance 2 */
+.bignum { display: flex; justify-content: center; gap: 24px; font: 800 76px var(--mono); }
+.bignum span { padding: 6px 28px; border-radius: 16px; border: 3px solid var(--line); background: var(--surface); }
+.bignum .hi { border-color: var(--accent); background: var(--accent-soft); }
+.pair2, .mm, .adv, .ptr { display: flex; justify-content: center; gap: 24px; align-items: center; }
+.pair2 .rv { min-width: 340px; } .pair2 .rv b, .mm .rv b, .adv .rv b, .ptr .rv b { font-size: 46px; }
+.mm .rv { min-width: 330px; }
+.mm.arrows div { width: 358px; text-align: center; font: 800 44px var(--mono); color: var(--accent); }
+.arrow { font: 800 40px var(--mono); color: var(--accent); }
+.memrow8 { display: flex; justify-content: center; gap: 10px; }
+.memrow8 .mc { min-width: 180px; }
+.memrow8 .mc b { font-size: 50px; }
+.memrow8 .mc.lo { border-color: var(--line); }
+.ptr .memrow8 .mc { min-width: 200px; }
+.tbl.prog td { padding: 11px 22px; }
+.tbl.trace td, .tbl.trace th { padding: 12px 16px; }
+.bin { text-align: center; font: 700 56px var(--mono); color: var(--head); }
+.bin .y { color: var(--accent); }
+.stl.tight { gap: 8px; }
+.stl.tight li { padding: 6px 18px 8px; }
+.stl.tight li b { font-size: 32px; }
+.stl.tight li small { font-size: 24px; }
+.prog-now { font: 600 34px/1.75 var(--mono); padding: 18px 0; }
+.prog-now .ln { padding: 0 34px; white-space: pre; }
+.prog-now .ln.hl { background: var(--code-hl); color: #fff; box-shadow: inset 8px 0 0 var(--blue); }
+.tbl.walk td { padding: 11px 22px; font-size: 34px; }
+.tbl.walk td.v.chg { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.tbl.walk .step { transform: none; }
+.bignum.sm { font-size: 46px; }

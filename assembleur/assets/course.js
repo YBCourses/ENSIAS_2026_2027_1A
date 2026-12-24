@@ -24,7 +24,16 @@ window.COURSE = {
       ],
       depot: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n"
     },
-    { n: 2, titre: "Mémoire et addition sur 64 bits", duree: "2 h", statut: "bientot", resume: "Adressage, MOVEM, ADDX et retenue chaînée (TP 1 partie II.3 et TP 2).", diaporama: null },
+    {
+      n: 2, titre: "Mémoire et addition sur 64 bits", duree: "2 h · diaporama, puis TP 2", statut: "disponible",
+      resume: "Retenue et ADDX, adresses, adressage absolu et indirect, addition sur 64 bits, boucles (TP 1 partie II.3 et TP 2).",
+      diaporama: "s2/seance2.html", tp: "s2/tp.html",
+      fichiers: [
+        { nom: "TP1_II3.X68", type: "addition 64 bits, à corriger", chemin: "s2/code/TP1_II3.X68" },
+        { nom: "TP2.X68", type: "addition 64 bits par registres d’adresses", chemin: "s2/code/TP2.X68" }
+      ],
+      depot: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n"
+    },
     { n: 3, titre: "Pile et sous-programmes", duree: "2 h", statut: "bientot", resume: "JSR, RTS, pile, adressage relatif au PC (TP 3).", diaporama: null }
   ]
 };

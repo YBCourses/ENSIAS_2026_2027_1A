@@ -72,6 +72,7 @@
     if (cur > 0) show(cur - 1, 'end');
   }
   function updateNotes() {
+    if (!notesBox) return;
     var n = slides[cur].querySelector('.notes');
     notesBox.innerHTML = n ? '<b>Notes de l’enseignant</b><br>' + n.innerHTML : '<b>Notes de l’enseignant</b><br><span class="muted">Aucune note pour cette diapositive.</span>';
   }
@@ -112,7 +113,7 @@
     var tg = e.target, tag = tg && tg.tagName;
     var inCtl = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
     var k = e.key;
-    if (k === 'Escape') { closeOv(); notesBox.classList.remove('open'); return; }
+    if (k === 'Escape') { closeOv(); if (notesBox) notesBox.classList.remove('open'); return; }
     if (inCtl) return;
     if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && tag !== 'BUTTON')) { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
@@ -121,7 +122,7 @@
     else if (k === 'o' || k === 'O') { buildOverview(); toggle(overview); }
     else if (k === 'f' || k === 'F') fullscreen();
     else if (k === 't' || k === 'T') theme();
-    else if (k === 'n' || k === 'N') notesBox.classList.toggle('open');
+    else if (k === 'n' || k === 'N') { if (notesBox) notesBox.classList.toggle('open'); }
     else if (k === '?' || k === 'h') toggle(help);
   });
   var x0 = null;
