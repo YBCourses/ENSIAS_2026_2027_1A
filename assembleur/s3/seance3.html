@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 3 · Pile et sous-programmes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/emb.css">
+<link rel="stylesheet" href="../assets/emb2.css">
+<link rel="stylesheet" href="../assets/seance.css">
+<link rel="stylesheet" href="../assets/acro.css">
+<link rel="stylesheet" href="../assets/s2.css">
+<link rel="stylesheet" href="../assets/s3.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/logo-ensias.png" alt="ENSIAS"><img class="logo" src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"><span class="sep"></span><span class="course">Microprocesseur · TP assembleur 68000</span></div>
+  <div id="chip"></div>
+</header>
+
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Microprocesseur · Séance 3</div>
+  <h1>Découper un programme en sous-programmes</h1>
+  <div class="sub2">La pile, JSR et RTS, code translatable, affichage</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>ENSIAS · Université Mohammed V de Rabat · 2026–2027</span></div>
+  <aside class="notes">Introduction d’environ 50 min, puis les binômes travaillent sur le TP3. Fil rouge : un sous-programme qui calcule n + (n−1) + … + 1.</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Au programme de cette séance</h2>
+  <div class="grid4">
+    <div class="panel step" data-g="1"><span class="tag">1 · 10 min</span><h3>La pile</h3>Une réserve en mémoire : on pose, on reprend. <span class="mono">A7</span> la désigne.</div>
+    <div class="panel step" data-g="2"><span class="tag">2 · 15 min</span><h3>Sous-programmes</h3><span class="mono">JSR</span>, <span class="mono">RTS</span> et le passage d’un paramètre.</div>
+    <div class="panel step" data-g="3"><span class="tag">3 · 25 min</span><h3>Simulateur et mémoire</h3>Voir la pile bouger, écrire un code déplaçable, afficher un caractère.</div>
+    <div class="panel step" data-g="4"><span class="tag">4 · le reste</span><h3>À vous</h3>TP3 : analyser, améliorer, afficher.</div>
+  </div>
+  <aside class="notes">1 min.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="La pile">
+  <h2 class="title">Ce que vous savez déjà</h2>
+  <table class="tbl">
+    <tr><th>Question</th><th>Réponse</th></tr>
+    <tr><td>Que contient <span class="mono">PC</span> ?</td><td class="step" data-g="1">l’adresse de la prochaine instruction</td></tr>
+    <tr><td>Que veut dire <span class="mono">(A0)</span> ?</td><td class="step" data-g="2">ce qu’il y a à l’adresse contenue dans A0</td></tr>
+    <tr><td>Que fait <span class="mono">(A0)+</span> avec <span class="mono">.W</span> ?</td><td class="step" data-g="3">lit à A0, puis ajoute 2 à A0</td></tr>
+    <tr><td>Quand <span class="mono">BNE</span> saute-t-il ?</td><td class="step" data-g="4">quand Z = 0</td></tr>
+  </table>
+  <div class="keep step" data-g="5">Aujourd’hui : sauter <b>et savoir revenir</b>.</div>
+  <aside class="notes">3 min. Poser chaque question avant de révéler la réponse.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="La pile">
+  <h2 class="title">Pourquoi un sous-programme ?</h2>
+  <div class="flow step" data-g="1">
+    <div class="box"><h4>Programme principal</h4><span class="mono">…<br><b>JSR ADD_S</b><br>instruction suivante<br>…</span></div>
+    <div class="mid"><div>aller →</div><div>← revenir</div></div>
+    <div class="box acc"><h4>Sous-programme ADD_S</h4><span class="mono">ADD_S  …<br>…<br>…<br><b>RTS</b></span></div>
+  </div>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="2"><b class="t">Écrire une fois</b>Le même code sert à plusieurs endroits du programme.</div>
+    <div class="ana step" data-g="3"><b class="t">La difficulté</b>À la fin, comment savoir <b>où revenir</b> ? Il faut avoir noté l’adresse quelque part.</div>
+  </div>
+  <aside class="notes">2 min. Comparaison avec une fonction en C. Laisser la classe proposer où mémoriser l’adresse de retour : un registre ? et si le sous-programme en appelle un autre ?</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="La pile">
+  <h2 class="title">La pile : le dernier posé est le premier repris</h2>
+  <div class="split even" style="align-items:start;flex:none">
+    <div class="col">
+      <div class="stk step" data-g="1">
+        <div class="cell free"><span>$FFFFF8</span><b>libre</b></div>
+        <div class="cell free"><span>$FFFFFA</span><b>libre</b></div>
+        <div class="cell top"><span>$FFFFFC</span><b>dernier posé</b><i>← A7</i></div>
+        <div class="cell"><span>$FFFFFE</span><b>fond de la pile</b></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="ana step" data-g="2"><b class="t">Comme une pile d’assiettes</b>On pose dessus, on reprend dessus.</div>
+      <div class="ana step" data-g="3"><b class="t">A7, le pointeur de pile</b>Un registre d’adresses : il désigne le sommet.</div>
+      <div class="callout warn step" data-g="4">La pile <b>descend</b> : poser quelque chose fait <b>diminuer</b> A7.</div>
+    </div>
+  </div>
+  <aside class="notes">3 min. Dessiner la même chose au tableau et la garder pendant toute la séance. Les adresses basses sont en haut du dessin.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="La pile">
+  <h2 class="title">Empiler et dépiler</h2>
+  <table class="tbl">
+    <tr><th>Instruction</th><th>Ce qui se passe</th><th>A7 avant</th><th>A7 après</th></tr>
+    <tr class="step" data-g="1"><td class="mono">MOVE.W D0,-(A7)</td><td>A7 diminue de 2, puis on écrit D0</td><td class="mono">$00FFFFFE</td><td class="mono"><span class="acc">$00FFFFFC</span></td></tr>
+    <tr class="step" data-g="2"><td class="mono">MOVE.W (A7)+,D1</td><td>on lit, puis A7 augmente de 2</td><td class="mono">$00FFFFFC</td><td class="mono"><span class="acc">$00FFFFFE</span></td></tr>
+    <tr class="step" data-g="3"><td class="mono">MOVE.L D0,-(A7)</td><td>même chose avec 4 octets</td><td class="mono">$00FFFFFE</td><td class="mono"><span class="acc">$00FFFFFA</span></td></tr>
+  </table>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="4"><b class="t">-(A7) : pré-décrémentation</b>On recule <b>avant</b> d’écrire.</div>
+    <div class="ana step" data-g="4"><b class="t">(A7)+ : post-incrémentation</b>On avance <b>après</b> avoir lu. C’est le même mode que <span class="mono">(A0)+</span>.</div>
+  </div>
+  <aside class="notes">3 min. Faire calculer les adresses avant de les révéler.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les sous-programmes">
+  <h2 class="title"><span class="mono">JSR</span> et <span class="mono">RTS</span> : la pile se souvient du retour</h2>
+  <div class="grid2" style="flex:none">
+    <div class="panel step" data-g="1"><span class="tag">Appel</span><h3 class="mono">JSR ADD_S</h3><ol class="num" style="font-size:30px"><li><span>empile l’adresse de l’instruction suivante (4 octets)</span></li><li><span>met l’adresse de <span class="mono">ADD_S</span> dans le PC</span></li></ol></div>
+    <div class="panel step" data-g="2"><span class="tag">Retour</span><h3 class="mono">RTS</h3><ol class="num" style="font-size:30px"><li><span>dépile 4 octets</span></li><li><span>les met dans le PC</span></li></ol></div>
+  </div>
+  <div class="keep step" data-g="3">L’adresse de retour est <b>sur la pile</b>. Des appels imbriqués se rangent les uns sur les autres et reviennent dans l’ordre inverse.</div>
+  <aside class="notes">3 min. Conséquence : si le sous-programme laisse quelque chose sur la pile, RTS lit n’importe quoi et le programme part ailleurs.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les sous-programmes">
+  <h2 class="title">Donner un paramètre par la pile</h2>
+  <div class="split even" style="align-items:start;flex:none">
+    <div class="col">
+      <div class="code free step" data-g="1" style="font-size:36px">    <span class="k">MOVE</span>   D0,-(A7)   <span class="cm">; poser n</span>
+    <span class="k">JSR</span>    ADD_S      <span class="cm">; appeler</span></div>
+      <p class="txt step" data-g="2">À l’entrée du sous-programme, le paramètre n’est <b>plus au sommet</b> : l’adresse de retour a été posée par-dessus.</p>
+    </div>
+    <div class="col">
+      <div class="stk step" data-g="3">
+        <div class="cell top"><span>A7</span><b>adresse de retour</b><i>4 octets</i></div>
+        <div class="cell"><span>A7 + 4</span><b>le paramètre n</b><i>2 octets</i></div>
+      </div>
+      <div class="code free step" data-g="4" style="font-size:36px">    <span class="k">MOVE</span>   <span class="y">4</span>(A7),D1</div>
+    </div>
+  </div>
+  <aside class="notes">4 min. C’est le schéma central de la séance. Les questions 2 et 3 du TP demandent de l’expliquer avec ses propres mots et de dire où placer la donnée de départ.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les sous-programmes">
+  <h2 class="title">Lire autour d’un registre : <span class="mono">4(A7)</span></h2>
+  <table class="tbl">
+    <tr><th>Écriture</th><th>Adresse lue</th><th>A7 modifié ?</th></tr>
+    <tr class="step" data-g="1"><td class="mono">(A7)</td><td>A7</td><td>non</td></tr>
+    <tr class="step" data-g="2 me"><td class="mono">4(A7)</td><td>A7 + 4</td><td>non</td></tr>
+    <tr class="step" data-g="3"><td class="mono">(A7)+</td><td>A7</td><td><b>oui</b>, augmente</td></tr>
+  </table>
+  <div class="keep step" data-g="4">Le nombre devant les parenthèses est un <b>déplacement</b> : on regarde plus loin sans bouger le pointeur.</div>
+  <aside class="notes">2 min.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Les sous-programmes">
+  <h2 class="title">Le programme du TP3</h2>
+  <div class="split even" style="align-items:start;flex:none">
+    <div class="code free step" data-g="1" style="font-size:30px">        <span class="k">ORG</span>     $0FF8000
+        <span class="k">MOVE.L</span>  #$0FFFFFE,A7
+        <span class="k">MOVE</span>    $0FF9000,D0
+        <span class="k">MOVE</span>    D0,-(A7)
+        <span class="k">JSR</span>     ADD_S
+RES     <span class="k">NOP</span>              <span class="cm">   ; No OPeration</span>
+        <span class="k">TRAP</span>    #0</div>
+    <div class="code free step" data-g="2" style="font-size:30px"><span class="cm">* n + (n-1) + ... + 1</span>
+<span class="y">ADD_S</span>   <span class="k">MOVE</span>    4(A7),D1
+        <span class="k">MOVE</span>    D1,D0
+<span class="y">BCL</span>     <span class="k">SUBQ</span>    #1,D1
+        <span class="k">ADD</span>     D1,D0
+        <span class="k">CMP</span>     #1,D1
+        <span class="k">BNE</span>     <span class="y">BCL</span>
+FIN     <span class="k">RTS</span></div>
+  </div>
+  <div class="grid3" style="flex:none">
+    <div class="ana step" data-g="3" style="font-size:30px"><b class="t">Préparer</b>Placer la pile, lire n, l’empiler.</div>
+    <div class="ana step" data-g="4" style="font-size:30px"><b class="t">Calculer</b>Accumuler dans D0 pendant que D1 descend.</div>
+    <div class="ana step" data-g="5" style="font-size:30px"><b class="t">Rendre</b>Le résultat reste dans D0.</div>
+  </div>
+  <aside class="notes">4 min. Faire suivre la boucle à la main pour n = 3 : D0 = 3, puis 5, puis 6.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Au simulateur" style="gap:14px">
+  <h2 class="title">Pas à pas : suivre A7</h2>
+  <div class="split" style="grid-template-columns:480px 1fr;gap:40px;align-items:start;flex:none">
+    <ol class="stl tight">
+      <li><b>départ</b><small>PC = 00FF8000</small></li>
+      <li class="step" data-g="1"><b>MOVE.L #…,A7</b><small>A7 = 00FFFFFE</small></li>
+      <li class="step" data-g="2"><b>MOVE $0FF9000,D0</b><small>D0 = n = 3</small></li>
+      <li class="step" data-g="3"><b>MOVE D0,-(A7)</b><small>A7 − 2 = 00FFFFFC</small></li>
+      <li class="step" data-g="4"><b>JSR ADD_S</b><small>A7 − 4 = 00FFFFF8, PC saute</small></li>
+      <li class="step" data-g="5"><b>MOVE 4(A7),D1</b><small>D1 = 3 : le paramètre</small></li>
+      <li class="step" data-g="6"><b>F9 : la suite</b><small>D0 = 6, A7 = 00FFFFFC, arrêt sur TRAP</small></li>
+    </ol>
+    <div class="shotstack tall">
+        <div class="frame"><img src="img/s3_pas_0.png" alt="Simulateur, étape 0"></div>
+        <div class="frame step" data-g="1"><img src="img/s3_pas_1.png" alt="Simulateur, étape 1"><i class="hb" style="left:448.2px;top:105.3px;width:98.9px;height:32.1px"></i><i class="hb" style="left:715.3px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+        <div class="frame step" data-g="2"><img src="img/s3_pas_2.png" alt="Simulateur, étape 2"><i class="hb" style="left:47.5px;top:12.8px;width:98.9px;height:32.1px"></i><i class="hb" style="left:715.3px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+        <div class="frame step" data-g="3"><img src="img/s3_pas_3.png" alt="Simulateur, étape 3"><i class="hb" style="left:448.2px;top:105.3px;width:98.9px;height:32.1px"></i><i class="hb" style="left:715.3px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+        <div class="frame step" data-g="4"><img src="img/s3_pas_4.png" alt="Simulateur, étape 4"><i class="hb" style="left:448.2px;top:105.3px;width:98.9px;height:32.1px"></i><i class="hb" style="left:715.3px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+        <div class="frame step" data-g="5"><img src="img/s3_pas_5.png" alt="Simulateur, étape 5"><i class="hb" style="left:47.5px;top:43.7px;width:98.9px;height:32.1px"></i><i class="hb" style="left:715.3px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+        <div class="frame step" data-g="6"><img src="img/s3_pas_6.png" alt="Simulateur, étape 6"><i class="hb" style="left:47.5px;top:12.8px;width:98.9px;height:32.1px"></i><i class="hb" style="left:47.5px;top:43.7px;width:98.9px;height:32.1px"></i><i class="hb" style="left:448.2px;top:105.3px;width:98.9px;height:32.1px"></i></div>
+    </div>
+  </div>
+  <aside class="notes">6 min. Données de démonstration : n = 3 (le TP demande n = 4). Faire prédire A7 avant chaque clic. Cadres rouges : ce qui vient de changer.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Au simulateur">
+  <h2 class="title">La pile à l’entrée de <span class="mono">ADD_S</span></h2>
+  <div class="stk big step" data-g="1">
+    <div class="cell top"><span>$00FFFFF8</span><b class="mono">00FF 8014</b><i>← A7 · adresse de retour</i></div>
+    <div class="cell"><span>$00FFFFFC</span><b class="mono">0003</b><i>A7 + 4 · paramètre</i></div>
+  </div>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="2"><b class="t">00FF8014</b>C’est l’adresse de l’étiquette <span class="mono">RES</span>, juste après le <span class="mono">JSR</span>.</div>
+    <div class="ana step" data-g="3"><b class="t">Au simulateur</b><span class="mono">View › Stack</span> ou <span class="mono">View › Memory</span> montre ces octets.</div>
+  </div>
+  <aside class="notes">3 min. Montrer en direct la fenêtre mémoire si possible. Ces valeurs sont celles de la démonstration : le listing donne RES à 00FF8014.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Au simulateur">
+  <h2 class="title">Après le retour : qui nettoie la pile ?</h2>
+  <div class="adv step" data-g="1"><div class="rv"><span>A7 au départ</span><b>00FFFFFE</b></div><div class="arrow">→ appel, retour →</div><div class="rv chg"><span>A7 à la fin</span><b>00FFFFFC</b></div></div>
+  <p class="lead step" data-g="2">Le paramètre posé est <b>toujours là</b> : <span class="mono">RTS</span> n’a repris que l’adresse de retour.</p>
+  <div class="code free step" data-g="3" style="font-size:38px">    <span class="k">JSR</span>     ADD_S
+    <span class="k">ADDQ.L</span>  #2,A7       <span class="cm">; ADD Quick : enlever le paramètre</span></div>
+  <div class="callout step" data-g="4">Règle : celui qui <b>empile</b> remet la pile en l’état. Sinon, à force d’appels, elle grossit sans fin.</div>
+  <aside class="notes">3 min. Cette ligne ne figure pas dans le programme du sujet : c’est une amélioration à proposer.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Au simulateur">
+  <h2 class="title">Un sous-programme se teste aussi aux limites</h2>
+  <table class="tbl">
+    <tr><th>n essayé</th><th>Votre prédiction</th><th>Ce que vous observez</th></tr>
+    <tr><td class="mono">4</td><td></td><td></td></tr>
+    <tr><td class="mono">2</td><td></td><td></td></tr>
+    <tr><td class="mono">1</td><td></td><td></td></tr>
+  </table>
+  <div class="keep step" data-g="1">Déroulez la boucle <b>à la main</b> avant d’exécuter. Une des trois lignes réserve une surprise : laquelle, et pourquoi ?</div>
+  <aside class="notes">3 min. Ne pas donner la réponse : avec n = 1 la condition CMP #1 n’est jamais vraie au premier test et la boucle fait environ 65 535 tours. Bouton Pause (F6) si besoin.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Code translatable">
+  <h2 class="title">Adresse complète ou distance à parcourir ?</h2>
+  <table class="tbl">
+    <tr><th>Instruction</th><th>Code machine</th><th>Ce que contient le code</th></tr>
+    <tr class="step" data-g="1"><td class="mono">JMP ADD_S <span class="acr">(<b>J</b>u<b>MP</b>)</span></td><td class="mono">4EF9 <span class="acc">00001012</span></td><td>l’<b>adresse</b> de la cible</td></tr>
+    <tr class="step" data-g="2"><td class="mono">BRA <span class="acr">(<b>BR</b>anch <b>A</b>lways)</span> ADD_S <small class="muted">(placé en $100A)</small></td><td class="mono">6000 <span class="acc">0006</span></td><td>la <b>distance</b> jusqu’à la cible</td></tr>
+  </table>
+  <div class="code free step" data-g="3" style="font-size:36px">    $100A + 2 + <span class="y">$0006</span> = $1012      <span class="cm">; adresse de départ + 2 + distance</span></div>
+  <div class="keep step" data-g="4">Si l’on déplace tout le programme, une <b>adresse</b> devient fausse, une <b>distance</b> reste juste.</div>
+  <aside class="notes">4 min. L’exemple porte sur JMP et BRA. La question 3 du TP demande de faire la même analyse sur JSR et son équivalent : ne pas la donner.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Code translatable">
+  <h2 class="title">Trois directives : <span class="mono">EQU</span>, <span class="mono">DC</span>, <span class="mono">DS</span></h2>
+  <table class="tbl">
+    <tr><th>Directive</th><th>Effet</th><th>Occupe de la mémoire ?</th></tr>
+    <tr class="step" data-g="1"><td class="mono">DATA EQU $0FF9000 <span class="acr">(<b>EQU</b>ate : égaler)</span></td><td>donne un <b>nom</b> à une valeur</td><td>non</td></tr>
+    <tr class="step" data-g="2"><td class="mono">DATA DC.W 12</td><td>réserve un mot et y <b>écrit</b> 12</td><td>oui, 2 octets</td></tr>
+    <tr class="step" data-g="3"><td class="mono">DS.B 200 <span class="acr">(<b>D</b>efine <b>S</b>torage)</span></td><td>réserve de la <b>place</b>, sans l’écrire</td><td>oui, 200 octets</td></tr>
+  </table>
+  <div class="callout warn step" data-g="4">Sur le sujet imprimé, lisez la ligne « DS 100 200 » comme <span class="mono">DS.B 200</span>.</div>
+  <aside class="notes">3 min. Une directive s’adresse à l’assembleur : ce n’est pas une instruction que le processeur exécute.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Code translatable">
+  <h2 class="title">Adressage relatif au PC</h2>
+  <div class="code free step" data-g="1" style="font-size:36px">001000  4FFA <span class="y">00EC</span>      <span class="k">LEA</span>    PILE(PC),A7
+001004  303A <span class="y">001E</span>      <span class="k">MOVE</span>   DATA(PC),D0</div>
+  <div class="grid2" style="flex:none">
+    <div class="ana step" data-g="2"><b class="t">Pour la donnée</b><span class="mono">$1004 + 2 + $1E = $1024</span><br>c’est l’adresse de <span class="mono">DATA</span>.</div>
+    <div class="ana step" data-g="3"><b class="t">Pour la pile</b><span class="mono">$1000 + 2 + $EC = $10EE</span><br>c’est l’adresse de <span class="mono">PILE</span>.</div>
+  </div>
+  <div class="keep step" data-g="4">Le code ne contient que des <b>distances</b> : il fonctionne où qu’on le charge.</div>
+  <aside class="notes">3 min. Valeurs relevées dans le listing assemblé par EASy68K. On écrit le nom de l’étiquette : l’assembleur calcule la distance.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Code translatable">
+  <h2 class="title">Ranger programme, données et pile</h2>
+  <div class="stk big step" data-g="1">
+    <div class="cell"><span>$1000</span><b>programme</b><i>ADD_S compris</i></div>
+    <div class="cell"><span>$1024</span><b class="mono">DATA DC.W</b><i>la donnée de départ</i></div>
+    <div class="cell free"><span>$1026</span><b class="mono">DS.B 200</b><i>place réservée à la pile</i></div>
+    <div class="cell top"><span>$10EE</span><b class="mono">PILE DS.W 1</b><i>← A7 au départ</i></div>
+  </div>
+  <div class="callout step" data-g="2">La pile descend : on place son point de départ <b>à la fin</b> de la zone réservée.</div>
+  <aside class="notes">3 min. Question à poser : que se passerait-il si PILE était placée avant DS.B 200 ? La pile écraserait la donnée puis le programme.</aside>
+</section>
+
+<section class="slide" data-ch="5" data-chname="Afficher">
+  <h2 class="title">Afficher un nombre : d’abord en faire un caractère</h2>
+  <table class="tbl">
+    <tr><th>Valeur dans D0</th><th>Calcul</th><th>Code ASCII</th><th>Affiché</th></tr>
+    <tr class="step" data-g="1"><td class="mono">$03</td><td class="mono">$03 + $30</td><td class="mono">$33</td><td class="mono">3</td></tr>
+    <tr class="step" data-g="2"><td class="mono">$09</td><td class="mono">$09 + $30</td><td class="mono">$39</td><td class="mono">9</td></tr>
+    <tr class="step" data-g="3"><td class="mono">$0B</td><td class="mono">$0B + $30 + 7</td><td class="mono">$42</td><td class="mono">B</td></tr>
+  </table>
+  <div class="ana step" data-g="4"><b class="t">Pourquoi + 7 ?</b>Dans la table ASCII, sept signes séparent « 9 » (<span class="mono">$39</span>) de « A » (<span class="mono">$41</span>).</div>
+  <aside class="notes">3 min. Un caractère n’est qu’un nombre. C’est le rôle des quatre premières instructions de AFFICH.</aside>
+</section>
+
+<section class="slide" data-ch="5" data-chname="Afficher">
+  <h2 class="title">Afficher avec EASy68K : <span class="mono">TRAP #15</span></h2>
+  <div class="split" style="grid-template-columns:860px 1fr;gap:48px;align-items:start;flex:none">
+    <div class="code free step" data-g="1" style="font-size:31px"><span class="y">AFFICH</span>  <span class="k">ADD.B</span>   #$30,D0
+        <span class="k">CMP.B</span>   #$3A,D0
+        <span class="k">BLT</span>     AFF       <span class="cm">; Branch Less Than</span>
+        <span class="k">ADD.B</span>   #7,D0
+<span class="y">AFF</span>     <span class="k">MOVE.B</span>  D0,D1     <span class="cm">; dans D1</span>
+        <span class="k">MOVE.B</span>  #6,D0     <span class="cm">; tâche 6</span>
+        <span class="k">TRAP</span>    #15
+        <span class="k">RTS</span></div>
+    <div class="col">
+      <div class="shot step" data-g="2"><img src="img/s3_io.png" alt="Fenêtre de sortie du simulateur affichant la lettre B"></div>
+      <div class="cap2 step" data-g="2">Sortie du simulateur avec <span class="mono">D0 = $0B</span>.</div>
+      <div class="callout warn step" data-g="3">Le sujet imprimé utilise <span class="mono">TRAP #1</span> : cela ne fonctionne pas avec EASy68K.</div>
+    </div>
+  </div>
+  <aside class="notes">3 min. Capture réelle. Pour terminer un programme proprement : MOVE.B #9,D0 puis TRAP #15.</aside>
+</section>
+
+<section class="slide" data-ch="6" data-chname="À vous de jouer">
+  <h2 class="title">Les pièges de cette séance</h2>
+  <div class="grid3" style="gap:20px;margin-bottom:12px">
+    <div class="panel trap step" data-g="1"><span class="tag">Piège 1</span><h3>Pile non initialisée</h3>Placer <code>A7</code> avant le premier empilement.</div>
+    <div class="panel trap step" data-g="2"><span class="tag">Piège 2</span><h3>Taille</h3><code>MOVE</code> empile 2 octets, <code>MOVE.L</code> en empile 4 : les décalages changent.</div>
+    <div class="panel trap step" data-g="3"><span class="tag">Piège 3</span><h3>Décalage</h3>Après <code>JSR</code>, le paramètre est en <code>4(A7)</code>, pas en <code>(A7)</code>.</div>
+    <div class="panel trap step" data-g="4"><span class="tag">Piège 4</span><h3>Pile déséquilibrée</h3>Tout ce qu’on empile dans un sous-programme doit être dépilé avant <code>RTS</code>.</div>
+    <div class="panel trap step" data-g="5"><span class="tag">Piège 5</span><h3>JSR sans RTS</h3>Sans retour, le programme continue tout droit dans la suite de la mémoire.</div>
+    <div class="panel trap step" data-g="6"><span class="tag">Piège 6</span><h3>Registres modifiés</h3><code>ADD_S</code> change D0 et D1 : sauvez sur la pile ce que vous voulez garder.</div>
+    </div>
+  <aside class="notes">2 min.</aside>
+</section>
+
+<section class="slide" data-ch="6" data-chname="À vous de jouer">
+  <h2 class="title">À vous de jouer : TP3</h2>
+  <p class="sub">En binômes. Appelez-moi à chaque point de contrôle.</p>
+  <div class="grid3" style="flex:none">
+    <div class="panel step" data-g="1"><span class="tag">I · 30 min</span><h3>Analyser</h3>Exécuter avec n = 4, dessiner la pile, étudier le codage de <span class="mono">JSR</span> puis le remplacer.</div>
+    <div class="panel step" data-g="2"><span class="tag">II · 20 min</span><h3>Améliorer</h3><span class="mono">EQU</span>, puis <span class="mono">DC</span>, <span class="mono">DS</span> et l’adressage relatif au PC.</div>
+    <div class="panel step" data-g="3"><span class="tag">III · défi</span><h3>Afficher</h3>Afficher le résultat de <span class="mono">ADD_S</span> sur deux chiffres hexadécimaux.</div>
+  </div>
+  <div class="panel tint step" data-g="4"><span class="tag">Points de contrôle</span>
+    <div class="chk">
+      <div><span>Vous dessinez la pile à l’entrée de <span class="mono">ADD_S</span> et vous l’expliquez.</span></div>
+      <div><span>Vous montrez, avec le code machine, ce qui rend un saut <b>déplaçable</b>.</span></div>
+      <div><span>La version finale fonctionne avec <span class="mono">ORG $1000</span> comme avec <span class="mono">ORG $3000</span>.</span></div>
+    </div>
+  </div>
+  <aside class="notes">Lancer les binômes. Indice pour la partie III, seulement si nécessaire : LSR.B #4 pour obtenir le chiffre de gauche, AND.B #$0F pour celui de droite.</aside>
+</section>
+
+<div id="foot"><span><b>Prof. Yassine Ben-Aboud</b> · ENSIAS · Microprocesseur · TP3 · Pile et sous-programmes</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/deck.js"></script>
+</body>
+</html>

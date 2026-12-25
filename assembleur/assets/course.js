@@ -34,6 +34,12 @@ window.COURSE = {
       ],
       depot: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n"
     },
-    { n: 3, titre: "Pile et sous-programmes", duree: "2 h", statut: "bientot", resume: "JSR, RTS, pile, adressage relatif au PC (TP 3).", diaporama: null }
+    {
+      n: 3, titre: "Pile et sous-programmes", duree: "2 h · diaporama, puis TP 3", statut: "disponible",
+      resume: "JSR, RTS, pile, adressage relatif au PC (TP 3).",
+      diaporama: "s3/seance3.html",
+      fichiers: [ { nom: "S3_PILE.X68", type: "pile et sous-programme", chemin: "s3/code/S3_PILE.X68" } ],
+      depot: "https://classroom.google.com/c/OTAzOTA4NTAxNzE1?cjc=42fv4z4n"
+    }
   ]
 };

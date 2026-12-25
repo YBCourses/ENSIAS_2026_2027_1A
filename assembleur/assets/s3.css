@@ -1,0 +1,17 @@
+/* Compléments de la séance 3 */
+.flow { display: flex; justify-content: center; align-items: center; gap: 40px; }
+.flow .box { width: 560px; background: var(--surface); border: 3px solid var(--line); border-radius: 20px; padding: 24px 36px; font-size: 34px; line-height: 1.5; }
+.flow .box.acc { border-color: var(--accent); background: var(--accent-soft); }
+.flow h4 { margin: 0 0 10px; font: 700 34px var(--serif); color: var(--head); }
+.flow .mid { font: 800 32px var(--mono); color: var(--accent); line-height: 2.4; }
+.stk { display: flex; flex-direction: column; gap: 8px; }
+.stk .cell { display: grid; grid-template-columns: 210px 1fr 130px; align-items: center; gap: 16px; border: 3px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 24px; }
+.stk .cell span { font: 600 28px var(--mono); color: var(--muted); }
+.stk .cell b { font-size: 34px; color: var(--head); }
+.stk .cell i { font-style: normal; font: 700 26px var(--mono); color: var(--accent); }
+.stk .cell.top { border-color: var(--accent); background: var(--accent-soft); }
+.stk .cell.free { border-style: dashed; opacity: .65; }
+.stk.big { width: 1200px; margin: 0 auto; }
+.stk.big .cell { grid-template-columns: 260px 1fr 420px; }
+.stk.big .cell b { font-size: 40px; }
+.shotstack.tall { height: 682px; }
